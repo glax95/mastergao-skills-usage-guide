@@ -7,7 +7,7 @@
 
 - [1. 最短加载指令](#1-最短加载指令)
 - [2. 动态路径清单](#2-动态路径清单)
-- [3. 补装 14 个后的冲突与启用提醒](#3-补装-14-个后的冲突与启用提醒)
+- [3. 已知冲突与启用提醒](#3-已知冲突与启用提醒)
 - [4. 本机校验](#4-本机校验)
 
 ---
@@ -48,11 +48,11 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_path
 - `--json`：输出机器可读 JSON（含 `root`、`count`、`skills`、`issues`），供其他 harness 直接消费。
 - `--root <dir>`：扫描其他 Skill 根目录（用于自定义目录或跨机验证）。
 
-分组规则内嵌在脚本里，覆盖研发、UI、演示文档、视频自媒体、Skill 工程、产品交付六条链；未归类的 Skill 会落在「其他」组，不会遗漏。
+分组规则内嵌在脚本里，覆盖研发、UI、演示文档、视频自媒体、Skill 工程、产品交付、个人知识空间七条链；未归类的 Skill 会落在「其他」组，不会遗漏。输出的 `path` 全部为绝对路径；`--root` 不存在时返回退出码 2，不会静默报 0 个异常。
 
 ---
 
-## 3. 补装 14 个后的冲突与启用提醒
+## 3. 已知冲突与启用提醒
 
 这几个不是"装了就能无脑用"，启用前必须先处理：
 
@@ -65,6 +65,7 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_path
 | **`cloud-auth-sync` 与技术基线** | 它编排 WorkBuddy 云服务 SDK + Postgres + RLS | 长期记忆基线是 Next.js + Neon + Auth.js + Drizzle；加登录前先定哪套，不要混用 |
 | **`natural-tts` 需装依赖** | 依赖 `edge-tts>=7.0`（免费无 Key），验证命令 `scripts/tts_smoke.py --list-voices` | 首次使用前按 SKILL.md 装依赖 |
 | **`mastergao-iteration` 需令牌** | 需环境变量 `ORG_HANDOFF_TOKEN`（可写 `~/.workbuddy/org.env`） | 未配置令牌前不要触发；与 `mastergao-app-onboard`（新建接入）分工不同 |
+| **`moyu-agent` 自带独立更新** | 从 `notes-drive.mastergao.top/agent-import/skill.md` 检测并同步版本 v4.82.0 | 不参与本索引 Skill 的 `--check`/`update_skill.py` 更新链路；严格隔离 `aiLocked` 内容 |
 
 ---
 

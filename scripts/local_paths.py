@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
 GROUPS = {
@@ -25,6 +26,7 @@ GROUPS = {
         "grok-designer", "web-app-branding", "impeccable-design-guide",
         "website-ui-designer",
     ],
+    "知识 / 个人空间": ["moyu-agent"],
     "演示 / 文档 / 课程": [
         "oil-slide", "frontend-slides", "guizang-ppt-skill", "ppt-master",
         "docx", "pdf", "pptx", "xlsx", "html-doc", "oil-html", "codebase-to-course",
@@ -71,7 +73,7 @@ BRIEF = {
     "ui-ux-retrofit": "与 ui-refit-workflow 几乎重叠，二选一默认保留后者",
     "grok-designer": "显式点名才用的外部设计顾问评审，可能收费",
     "web-app-branding": "logo/图标/manifest/SW/PWA；app-dev-standards 内置",
-    "impeccable-design-guide": "视觉设计语言与 CLI；与 oil-ui 二选一",
+    "impeccable-design-guide": "视觉设计语言与 24 条调优指令；与 oil-ui 按输入物二选一",
     "website-ui-designer": "端到端网站 UI 设计；与 draw-ui/oil-ui 按输入物二选一",
     "oil-slide": "设计感演示/图文卡片，先视觉稿再核验，按需 PPTX",
     "frontend-slides": "动效丰富 HTML 演示 / PPTX 转网页",
@@ -121,6 +123,7 @@ BRIEF = {
     "obsidian": "操作 Obsidian vault / obsidian-cli",
     "obsidian-memory-sync": "Obsidian 库当永久记忆；⚠️ 默认写死 Windows 路径",
     "vibehub": "Vibe Coding 中口语→术语补全层，横跨所有编程任务",
+    "moyu-agent": "「墨屿」个人知识与记录空间的外部 Agent 算力：AI 整理/洞察/选题/资料库；自带版本同步",
 }
 
 
@@ -149,7 +152,10 @@ def main():
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     args = ap.parse_args()
 
-    root = Path(args.root).expanduser()
+    root = Path(args.root).expanduser().resolve()
+    if not root.is_dir():
+        print(f"错误：Skill 根目录不存在: {root}", file=sys.stderr)
+        raise SystemExit(2)
     dirs = sorted(
         d for d in os.listdir(root)
         if os.path.isdir(root / d) and not d.startswith(".") and not d.endswith(".zip")

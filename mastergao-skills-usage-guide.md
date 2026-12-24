@@ -10,74 +10,85 @@
 2. 完整路由与规则
 3. 跨设备 / 新机器安装清单
 4. 本机模式细则
+5. 版本变更记录
 
 ---
 
-## 0. 总览与更新契约
+## 1. 总览与更新契约
 
-> 版本：**1.0.0** ｜ 权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
+> 版本：**1.1.0** ｜ 权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
 > 本 Skill 是「有哪些 Skill、怎么装、何时用哪个、如何保持全员同版」的**唯一权威入口**。
 > 合并了原 `oil-skills-usage-guide.md`（跨设备/来源版）与 `oil-skills-usage-guide-local.md`（本机路径版），两者不再单独维护。
 
 ---
 
-## 一、一句话触发契约
+### 一、一句话触发契约
 
 任何 Agent 听到下面这些话，**直接执行对应命令，不要重新调研、不要猜来源、不要重新下载已有 Skill**：
 
 | 用户说 | 你执行 |
 |---|---|
-| 「更新这个 skill」「我要更新 mastergao-skills-usage-guide」「同步最新版 Skill 指南」 | `python3 <本Skill目录>/scripts/update_skill.py` |
-| 「检查是不是最新版」 | `python3 <本Skill目录>/scripts/update_skill.py --check` |
-| 「本机装了哪些 skill」「给我本机路径」 | `python3 <本Skill目录>/scripts/local_paths.py` |
-| 「给另一台机器装这套 skill」 | `python3 <本Skill目录>/scripts/update_skill.py --target <目标Skills根目录>` |
+| 「更新这个 skill」「我要更新 mastergao-skills-usage-guide」「同步最新版 Skill 指南」 | `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"` |
+| 「检查是不是最新版」 | `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py" --check` |
+| 「回滚上一次更新」 | `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py" --rollback` |
+| 「本机装了哪些 skill」「给我本机路径」 | `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_paths.py" --json` |
+| 「给另一台机器装这套 skill」 | 按 第 3 节「跨设备 / 新机器安装清单」 第 1 节 bootstrap，再按来源表安装 |
 
-`<本Skill目录>` 在运行时解析：默认 `~/.workbuddy/skills/mastergao-skills-usage-guide`（脚本可用 `Path.home()` 展开，不写死具体用户目录）。更新脚本会把当前本地版本备份到同级隐藏目录，再从权威源拉取覆盖，**自动完成版本对齐**；若当前工作目录已有 `mastergao-skills-usage-guide.md` 镜像文件，会一并刷新。
+若本 Skill 装在自定义 Skills 根目录，把上面路径中的 `$HOME/.workbuddy/skills` 换成实际根；更新脚本默认按**脚本自身所在位置**推导目标根，无需传 `--target`。更新前后校验 `name`、`VERSION`、版本标记、符号链接与大小，先备份到同级隐藏目录（保留最近 3 份），再原子替换；默认拒绝降级，确认回退加 `--allow-downgrade`。**不会静默改写当前工作目录的镜像文件**，需同步时加 `--mirror <路径>` 或 `--sync-mirror`。
 
 **唯一权威源**是上面的 GitHub 仓库 `main` 分支。任何 Agent 只要能访问该仓库，就能拿到与主目录完全一致的最新版 Skill——不需要用户手工转发文件，也不依赖某个会话的本地副本。
 
 ---
 
-## 二、双模式：本机 / 跨设备
+### 二、双模式：本机 / 跨设备
 
-### 2.1 本机模式（Skill 已装齐，禁止重复下载）
+#### 2.1 本机模式（Skill 已装齐，禁止重复下载）
 
-- Skill 根目录：`~/.workbuddy/skills`（运行时展开为 `<HOME>/.workbuddy/skills`）。
+- Skill 根目录：`<HOME>/.workbuddy/skills`（自定义 harness 可指向其实际根目录）。
 - **禁止**：重新下载仓库、`npx skills add`、克隆、改全局配置或 MCP/hooks 设置。
 - **加载方式**：按 `scripts/local_paths.py` 输出的绝对路径读取 `<name>/SKILL.md` 全文；宿主支持技能选择器时用名字触发，底层即该路径。
 - **约束**：一次只加载一个主 Skill；用户显式点名 `@skill:X` 或 `$X` 时直接用 X，不做路由判断。
 
-### 2.2 跨设备 / 新机器模式（按来源表安装）
+#### 2.2 跨设备 / 新机器模式（先 bootstrap，再按来源表安装）
 
-- 官方 `skills add` 不支持 WorkBuddy；按「仓库 + 子路径」下载 tarball，把子目录内容装到 `<目标Skills根目录>/<skill-name>/`。
-- 完整仓库地址、子路径与安装后用校验见 references/remote-mode.md。
-- 在新机器上先跑更新脚本即可自动装好本索引 Skill：`python3 scripts/update_skill.py --target <目标Skills根目录>`。
+新机器尚无本脚本时，一条自包含命令完成首次安装（自动校验、备份、原子落盘）：
 
-### 2.3 宿主接法
+```bash
+TMP=$(mktemp -d) && \
+curl -fsSL https://api.github.com/repos/glax95/mastergao-skills-usage-guide/tarball/main | tar -xz -C "$TMP" --strip-components=1 && \
+python3 "$TMP/scripts/update_skill.py" --source "$TMP" --target "$HOME/.workbuddy/skills"
+```
+
+之后日常更新只需 `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"`。
+官方 `skills add` 不支持 WorkBuddy；其余 Skill 按「仓库 + 子路径」下载 tarball 装到 `<目标Skills根目录>/<skill-name>/`，非公开源清单与校验见 第 3 节「跨设备 / 新机器安装清单」。
+
+#### 2.3 宿主接法
 
 | 宿主类型 | 用法 |
 |---|---|
 | 技能目录自动发现的会话 | 用名字触发或自然语言，宿主从 Skill 根目录读取，无需手动指路径 |
-| 支持自定义 Skill 根目录的 harness | 把搜索根指向已安装目录；**源文件已在本地，不要重新下载** |
+| 支持自定义 Skill 根目录的 harness | 把搜索根指向已安装目录；**源文件已在本地，不要重新下载**；运行本 Skill 的更新脚本会自动更新该根目录 |
 | 只读脚本 / 程序 | 直接读取 `<绝对路径>/SKILL.md`，按 YAML frontmatter 的 `description` 判断是否加载，再读正文 |
 
-> 注意：本机实际生效目录是 `~/.workbuddy/skills`，不是部分文档里写的 `.codebuddy/skills`；不要往别的目录写。
+> 注意：WorkBuddy 实际生效目录是 `~/.workbuddy/skills`，不是部分文档里写的 `.codebuddy/skills`；不要往后者写。
 
 ---
 
-## 三、脚本工具
+### 三、脚本工具
+
+三个脚本均仅用 Python 标准库：
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/update_skill.py` | 从权威源检查/拉取并覆盖更新本 Skill；支持 `--check`、`--target`、`--source`、`--mirror`、`--yes`；首次安装同样适用 |
-| `scripts/local_paths.py` | 扫描本机 Skill 根目录，输出全部绝对路径、分组与 name 一致性校验；支持 `--json`、`--root` |
-| `scripts/build_mirror.py` | 把本 Skill 与三份 references 拼成一份完整阅读版镜像，供人阅读或交接；`--output` 指定路径 |
+| `scripts/update_skill.py` | 从权威源检查/拉取并原子更新本 Skill；支持 `--check`、`--target`、`--source`、`--mirror`、`--sync-mirror`、`--allow-downgrade`、`--rollback`、`--json`；首次安装同样适用 |
+| `scripts/local_paths.py` | 扫描 Skill 根目录，输出绝对绝对路径、分组与 name 一致性校验；支持 `--json`、`--root`（根目录不存在返回退出码 2） |
+| `scripts/build_mirror.py` | 把本 Skill 与全部 references 拼成一份完整阅读版镜像，供人阅读或交接；`--output` 指定路径 |
 
-两个脚本仅用 Python 标准库，不做任何外部写入（除更新时的目标 Skill 目录与备份）。更新前后均校验 `SKILL.md` 的 `name` 字段与目录名一致。
+更新脚本仅写入目标 Skill 目录、同级隐藏备份与显式指定的镜像路径；带文件锁，拒绝符号链接，强制 HTTPS 与 GitHub 主机白名单，限制文件/总量/成员数。
 
 ---
 
-## 四、路由速查
+### 四、路由速查
 
 按任务**当前阶段**选，不按整个项目选；**一次只加载一个主 Skill**；交接带上已查清的事实，不让下一个重做。
 
@@ -90,9 +101,11 @@
 | 交付 / PR / 合并前 | `oil-code-review` |
 | 结构重构 / 长期治理 | `oil-refactor` / `oil-govern` |
 
-UI 与交付：设计判断 `oil-ui`、一流改版 `ui-ux-mastery`（二选一）、定风格 `ui-ux-pro-max`、出稿还原 `draw-ui`、老项目翻新 `ui-refit-workflow`、Web 基线 `app-dev-standards`、原生文档 `docx`/`pdf`/`pptx`/`xlsx`、微动效 `oil-motion-effect`、新建评审 Skill `oil-skill-creator`。
+UI 与交付：设计判断 `oil-ui`、一流改版 `ui-ux-mastery`（二选一）、视觉调优指令 `impeccable-design-guide`（24 条 polish/audit/critique 命令）、定风格 `ui-ux-pro-max`、出稿还原 `draw-ui`、老项目翻新 `ui-refit-workflow`、Web 基线 `app-dev-standards`、原生文档 `docx`/`pdf`/`pptx`/`xlsx`、微动效 `oil-motion-effect`、新建评审 Skill `oil-skill-creator`。
 
 视频链：`.screenstudio` 工程→`screen-studio-editor`，成片→`video-editor`，字幕→`oil-subtitle`，草稿→`video-publisher`（停在发布前）；`oil-cover`、`oil-html`、`grok-designer`、`qwen-subtitle` 仅显式点名触发。
+
+个人知识空间：`moyu-agent` 接入「墨屿」全库整理/洞察/选题/资料库，自带服务端版本同步，不与其他链竞争。
 
 **冲突处理五条**：
 1. 两个都像命中 → **看输入物**：工程文件→screen-studio-editor；成片→video-editor；截图还原→draw-ui；页面判断→oil-ui。
@@ -102,30 +115,30 @@ UI 与交付：设计判断 `oil-ui`、一流改版 `ui-ux-mastery`（二选一�
 5. 不确定是否加载 → 先加载只读的 `oil-explore` 摸清现状。
 
 **显式点名才触发**：`oil-cover`、`oil-html`、`grok-designer`、`qwen-subtitle`。
-**同类竞争二选一**：`explore` vs `oil-explore`；`ui-ux-mastery` vs `oil-ui`；`systematic-debugging` vs `oil-bug-fix`；`frontend-slides` vs `oil-slide` vs `guizang-ppt-skill`；`ui-ux-retrofit` vs `ui-refit-workflow`。
+**同类竞争二选一**：`explore` vs `oil-explore`；`ui-ux-mastery` vs `oil-ui`；`impeccable-design-guide` vs `oil-ui`；`systematic-debugging` vs `oil-bug-fix`；`frontend-slides` vs `oil-slide` vs `guizang-ppt-skill`；`ui-ux-retrofit` vs `ui-refit-workflow`。
 
 ---
 
-## 五、详细参考
+### 五、详细参考
 
 按读取时机组织，用到哪块读哪块：
 
-- references/usage-guide.md：**合并后的完整指南**——各链完整路由、默认行为、第二批新增 14 个、优质替代 8 个、UI 改造 Skill 族边界、老项目保护原则。需要精确判断时读它。
-- references/remote-mode.md：**跨设备安装清单**——全部 GitHub 仓库地址与子路径、合集入口、最小安装提示词、安装后校验。换机器或补装时读它。
-- references/local-mode.md：**本机模式细则**——动态路径清单、三种宿主接法、冲突与启用提醒。给本机其他 harness 交接时读它。
-- references/changelog.md：版本变更记录，核对更新内容时读它。
-- README.md：概览、使用与边界说明。
+- 第 2 节「完整路由与规则」：**合并后的完整指南**——各链完整路由、默认行为、第二批新增 14 个、优质替代 8 个、UI 改造 Skill 族边界、老项目保护原则。需要精确判断时读它。
+- 第 3 节「跨设备 / 新机器安装清单」：**跨设备安装清单**——全部公开仓库地址与子路径、非公开源清单、bootstrap、合集入口、安装后校验。换机器或补装时读它。
+- 第 4 节「本机模式细则」：**本机模式细则**——动态路径清单、三种宿主接法、冲突与启用提醒。给本机其他 harness 交接时读它。
+- 第 5 节「版本变更记录」：版本变更记录，核对更新内容时读它。
+- 仓库 README：概览、使用与边界说明。
 
 ---
 
-## 1. 完整路由与规则
+## 2. 完整路由与规则
 
 > 本文件是原「跨设备/来源版」与「本机路径版」合并后的唯一正文，随 `mastergao-skills-usage-guide` Skill 从权威源自动更新。
-> 仓库地址与安装子路径见 remote-mode.md；本机路径清单与宿主接法见 local-mode.md。
+> 仓库地址与安装子路径见 第 3 节「跨设备 / 新机器安装清单」；本机路径清单与宿主接法见 第 4 节「本机模式细则」。
 
 ---
 
-## 0. 三条总原则
+### 0. 三条总原则
 
 1. **按任务当前阶段选，不按整个项目选**。先摸底 → 写方案 → 实现 → 审查 → 交付治理，每步加载不同的一个。
 2. **一次只加载一个主 Skill**，读完它的边界再决定是否交接。交接时带上已查清的事实（file:line、报告路径、契约），不让下一个重做。
@@ -133,7 +146,7 @@ UI 与交付：设计判断 `oil-ui`、一流改版 `ui-ux-mastery`（二选一�
 
 ---
 
-## 1. 研发工程链（最常用）
+### 1. 研发工程链（最常用）
 
 ```
 接手陌生仓库 ──> oil-explore（只读摸底）
@@ -178,11 +191,12 @@ UI 与交付：设计判断 `oil-ui`、一流改版 `ui-ux-mastery`（二选一�
 
 ---
 
-## 2. UI / 视觉 / 设计链
+### 2. UI / 视觉 / 设计链
 
 | Skill | 什么时候加载 | 明确不用于 / 优先级 |
 |---|---|---|
 | `oil-ui` | UI/UX 设计判断、设计方向探索、按需三方向同屏对比、DESIGN.md 冲突排查、基于真实截图打磨视觉层级与轻量 UX 评审 | 静态排版；若将来装了 `oil-ui-pro` 则让它优先。任务由 `app-dev-standards` / `ai-product-architect` / `ai-textbook-to-course` 承接时，直接用它们内置版本，**不转交本 Skill** |
+| `impeccable-design-guide` | 已有前端界面的精细化审美调优（24 条 polish / audit / critique / bolder / quieter 指令），消除同质化 AI 设计痕迹 | 与 `oil-ui` 属同类竞争，二选一，不要同时加载；不负责出设计稿或像素还原（→ `draw-ui`） |
 | `oil-motion-effect` | 界面动效：按下与开关反馈、状态切换、弹层与页面转场、一镜到底、首屏出场、列表增删、数字变化、滚动与指针编排；先改廉价写法，再脚本体检+逐帧截图 | 静态排版（→ oil-ui）、需要 AI 生成视频的动画（→ hypit） |
 | `draw-ui` | 从零出 UI 设计稿（含完整官网落地页）、把截图/设计稿还原成 HTML/CSS、现有前端项目或微信小程序 | 插画/海报/故事板/纯图片编辑、无设计任务的业务代码。与 oil-ui 重叠时：**要设计判断与迭代打磨用 oil-ui，要出稿与像素级还原用 draw-ui**；draw-ui 交付时只推荐一次 oil-ui，不自动加载 |
 | `oil-visual` | 统一漫画墨线风格的解释图与透明插画：概念/机制/流程/对比的完整画面，或可复用排版素材 | 普通代码图表、照片处理、无关品牌视觉 |
@@ -194,7 +208,7 @@ UI 与交付：设计判断 `oil-ui`、一流改版 `ui-ux-mastery`（二选一�
 
 ---
 
-## 3. 视频 / 自媒体链
+### 3. 视频 / 自媒体链
 
 ```
 oil-tone 写稿 ──> oil-slide / oil-visual 配画面
@@ -220,7 +234,7 @@ video-publisher（多平台草稿，默认停在最终发布前）
 | `video-publisher` | 准备/管理小红书、抖音、B站、视频号、YouTube 草稿；恢复上传与草稿检查 | 默认停在最终发布按钮前；不做剪辑/封面/公众号长文 |
 | `hypit` | 用 AI Agent 导演/制作视频、把参考视频克隆成可编辑工作流、SVML/SVS 编排 | 静态界面动效（→ oil-motion-effect） |
 
-### 3.1 关键默认行为（避免凭印象操作）
+#### 3.1 关键默认行为（避免凭印象操作）
 
 | Skill | 必须记住的默认值 |
 |---|---|
@@ -236,7 +250,7 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 ---
 
-## 4. Skill 工程
+### 4. Skill 工程
 
 | Skill | 什么时候加载 | 不用于 |
 |---|---|---|
@@ -245,9 +259,11 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 评审模式只读不改；整改前备份；报告写在 Skill 目录外，避免评审历史进 Skill。
 
+本索引 Skill 的更新默认拒绝降级、原子替换并保留最近 3 份隐藏备份；回滚用 `update_skill.py --rollback`。新机器尚无脚本时按 `第 3 节「跨设备 / 新机器安装清单」` 第 1 节 bootstrap；非公开源清单见第 2.1 节。
+
 ---
 
-## 5. 冲突与歧义处理
+### 5. 冲突与歧义处理
 
 1. **两个 Skill 都像命中**：看输入物。输入是工程文件 → screen-studio-editor；输入是成片 → video-editor；输入是截图要还原 → draw-ui；输入是页面要判断与迭代 → oil-ui。
 2. **用户显式写 `@skill:X` 或 `$X`**：直接用 X，不做路由判断（`oil-cover` 尤其如此）。
@@ -257,7 +273,7 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 ---
 
-## 6. 与其他长期记忆的衔接
+### 6. 与其他长期记忆的衔接
 
 - 多 Agent 协作一律走项目根 `LEDGER.md` 第 5 章（见用户长期记忆「多 Agent 沟通」）。`agent-relay` 的 `.relay/` 信箱是另一套通道，**默认不用**。
 - 交接打包（`workbuddy-to-windows-handover`）前必须先过 `app-dev-standards` 闸门（0 FAIL 或用户逐项批准豁免）。
@@ -267,7 +283,7 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 ---
 
-## 7. 第二批新增 14 个的路由（2026-12-10 补装）
+### 7. 第二批新增 14 个的路由（2026-12-10 补装）
 
 | 新 Skill | 何时用它 | 与已有 Skill 的区别 |
 |---|---|---|
@@ -290,7 +306,7 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 ---
 
-## 8. 优质替代 8 个的路由（2026-12-10 补装）
+### 8. 优质替代 8 个的路由（2026-12-10 补装）
 
 选型依据见 `skill-alternatives-research-2026-12-10.md`。它们与 oil 系列是"换/补/留"关系，不是简单叠加。
 
@@ -308,7 +324,7 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 ---
 
-## 9. 产品 / 交付 / 运营链（2026-12-14 补全）
+### 9. 产品 / 交付 / 运营链（2026-12-14 补全）
 
 这批相对独立，按需单独加载，不强行串成一条链。
 
@@ -327,9 +343,15 @@ video-publisher（多平台草稿，默认停在最终发布前）
 | `copywriting-science` | 写/审营销文案、广告、落地页、邮件、社媒、CTA | 英文为主、基于说服理论；与 `oil-tone`（封闭底稿润色）区分 |
 | `vibehub` | Vibe Coding 中用户用口语描述效果/交互/状态时，自然补充对应术语与解释 | 横跨所有编程任务的术语补全层，不是独立执行 Skill |
 
+#### 9.1 个人知识空间（独立自更新）
+
+| Skill | 何时加载 | 关键边界 |
+|---|---|---|
+| `moyu-agent` | 接入「墨屿（notes-drive）」个人知识库：AI 整理（全库授权 + Git 快照）、AI 洞察与定时脉搏接管、AI 选题与表达、AI 资料库（EPUB/PDF/音视频/网页入库与混合检索） | 自带服务端版本检测与同步，**不参与本索引 Skill 的自更新链路**；严格隔离 `aiLocked` 隐私锁内容 |
+
 ---
 
-## 10. UI 改造 Skill 族边界（最容易混淆）
+### 10. UI 改造 Skill 族边界（最容易混淆）
 
 | Skill | 输入物 → 产出 | 一句话定位 |
 |---|---|---|
@@ -344,7 +366,7 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 ---
 
-## 11. 老项目保护原则（ui-refit-workflow 硬约束）
+### 11. 老项目保护原则（ui-refit-workflow 硬约束）
 
 - 默认保留现有业务逻辑；不随意改数据库结构、API 接口、路由/URL。
 - 不删除现有功能，不随意替换技术栈，不为视觉效果引入不必要依赖。
@@ -355,31 +377,41 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 ---
 
-## 2. 跨设备 / 新机器安装清单
+## 3. 跨设备 / 新机器安装清单
 
-> 用于换机器、给其他 Agent 交接、或补装缺失 Skill。本机已装齐时**不要重复下载**，看 local-mode.md。
+> 用于换机器、给其他 Agent 交接、或补装缺失 Skill。本机已装齐时**不要重复下载**，看 第 4 节「本机模式细则」。
 
 ---
 
-## 1. 安装方式
+### 1. 安装方式与 bootstrap
 
 多数 Skill 不在同名独立仓库里，而是随合集仓库分发。安装时按「仓库 + 子路径」取源码，把子路径下的内容作为 Skill 根目录。
 
 官方 `npx skills add <repo>` 不支持 WorkBuddy，需下载仓库 tarball 后把对应子目录装到 `<SKILLS_ROOT>/<skill-name>/`。其中 `<SKILLS_ROOT>` 默认为 `~/.workbuddy/skills`；其他 harness 可指定自己的 Skill 根目录。
 
-**先装本索引 Skill**（新机器只需一条命令，自动从权威源拉取最新版）：
+**新机器首次安装本索引 Skill**（此时尚无 `scripts/update_skill.py`，直接用这条自包含命令；走校验、备份、原子落盘）：
 
 ```bash
-python3 scripts/update_skill.py --target "$HOME/.workbuddy/skills"
+TMP=$(mktemp -d) && \
+curl -fsSL https://api.github.com/repos/glax95/mastergao-skills-usage-guide/tarball/main | tar -xz -C "$TMP" --strip-components=1 && \
+python3 "$TMP/scripts/update_skill.py" --source "$TMP" --target "$HOME/.workbuddy/skills"
 ```
+
+**之后日常更新**（脚本按自身位置推导目标根，自定义 Skills 根目录无需传 `--target`）：
+
+```bash
+python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"
+```
+
+离线或内网环境：先下载仓库 tarball/zip 并解压，再用 `--source <本地目录或.tar.gz>` 更新。
 
 ---
 
-## 2. 来源与子路径总表
+### 2. 公开来源与子路径总表
 
 | Skill | GitHub 仓库 | 子路径 | 备注 |
 |---|---|---|---|
-| oil-explore | https://github.com/oil-oil/oil-dev-skills | `skills/oil-explore` | 研发链 7 个同仓库 |
+| oil-explore | https://github.com/oil-oil/oil-dev-skills | `skills/oil-explore` | 研发链 8 个同仓库 |
 | oil-research | https://github.com/oil-oil/oil-dev-skills | `skills/oil-research` | |
 | oil-plan | https://github.com/oil-oil/oil-dev-skills | `skills/oil-plan` | |
 | oil-bug-fix | https://github.com/oil-oil/oil-dev-skills | `skills/oil-bug-fix` | |
@@ -413,49 +445,90 @@ python3 scripts/update_skill.py --target "$HOME/.workbuddy/skills"
 | codebase-to-course | https://github.com/oil-oil/codebase-to-course | 仓库根 | 代码库→交互式单页 HTML 课程 |
 | frontend-slides | https://github.com/zarazhangrui/frontend-slides | 仓库根 | 本机实装的是此版（非 oil-oil 同名仓库） |
 | html-doc | https://github.com/oil-oil/html-doc | 仓库根 | Markdown→可阅读 HTML 文档 |
-| ui-refit-workflow | 本机原创整合（非克隆） | — | 整合 better-design / ui-refit-skill / oil-ui 三方 MIT 方法，含 DESIGN.md 模板与两张清单，随权威源分发 |
+| vibehub | https://github.com/oil-oil/vibe-hub-skill | `skills/vibehub` | Vibe Coding 术语补全层；见 `vibehub.config.json` |
+| ui-refit-workflow | 本机原创整合（非克隆） | — | 整合 better-design / ui-refit-skill / oil-ui 三方 MIT 方法，含 DESIGN.md 模板与两张清单，**随权威源分发** |
 | mastergao-skills-usage-guide | https://github.com/glax95/mastergao-skills-usage-guide | 仓库根 | 本索引 Skill，唯一权威源 |
 | docx / pdf / pptx / xlsx | https://github.com/anthropics/skills | `skills/<name>` | Anthropic 官方文档四件套（Apache-2.0） |
 | ui-ux-pro-max | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | `.claude/skills/ui-ux-pro-max` | 设计决策数据库 |
 | ppt-master | https://github.com/hugohe3/ppt-master | `skills/ppt-master` | 原生 PPTX 生成（MIT） |
 | systematic-debugging / verification-before-completion | https://github.com/obra/superpowers | `skills/<name>` | Superpowers 单项，不整套加载 |
 
-## 3. 合集入口
+#### 2.1 非公开源 / 本机导入清单（29 个）
+
+以下 Skill **没有可公开下载的 GitHub 仓库**，不要凭印象编造地址。换机时从原机 `<HOME>/.workbuddy/skills/` 拷贝对应目录，或从 Skill 市场重新安装。
+
+| Skill | 真实来源 | 换机获取方式 / 备注 |
+|---|---|---|
+| `moyu-agent` | 自有服务 `https://notes-drive.mastergao.top/agent-import/skill.md` | 自带版本检测与自动同步；`source_url` 在其 frontmatter |
+| `impeccable-design-guide` | WorkBuddy 市场 `skill_2117440823379566592` | 上游概念 `pbakaus/impeccable`；仅市场包可完整安装 |
+| `humanizer` | WorkBuddy 市场 `skill_2053082097175687168` | 亦在个人归档 `skills.zip` 内 |
+| `market-researcher` | WorkBuddy 市场 `skill_2053082339107885056` | 亦在个人归档 `skills.zip` 内 |
+| `obsidian` | WorkBuddy 市场 `skill_2053082563940843521` | 亦在个人归档 `skills.zip` 内 |
+| `website-ui-designer` | WorkBuddy 市场 `skill_2109489374743261184` | 亦在个人归档 `skills.zip` 内 |
+| `agent-handoff` | 个人归档 `skills.zip`（58 个包内） | 拷贝本机目录；与 LEDGER 交接重叠 |
+| `agent-relay` | 个人归档 `skills.zip` | 拷贝本机目录；与 LEDGER 冲突，**默认不用** |
+| `book-to-checklists` | 个人归档 `skills.zip` | 拷贝本机目录 |
+| `cloud-auth-sync` | 个人归档 `skills.zip` | 拷贝本机目录；与 Neon 基线需先对齐 |
+| `life-tool-webapp` | 个人归档 `skills.zip` | 拷贝本机目录 |
+| `mastergao-iteration` | 个人归档 `skills.zip` | 拷贝本机目录；需 `ORG_HANDOFF_TOKEN` |
+| `natural-tts` | 个人归档 `skills.zip` | 拷贝本机目录；首次用前装 `edge-tts>=7.0` |
+| `obsidian-memory-sync` | 个人归档 `skills.zip` | ⚠️ 写死 `E:\知识库\知识库`，使用前须改路径 |
+| `ui-ux-retrofit` | 个人归档 `skills.zip` | 与 `ui-refit-workflow` 重叠，二选一默认后者 |
+| `ai-product-architect` | 个人导入（`_user_meta.json` = `userImport`） | 拷贝本机目录 |
+| `ai-textbook-to-course` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `app-dev-standards` | 个人导入（`userImport`） | 拷贝本机目录；Web 研发统一基线 |
+| `booklens-remote-split` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `copywriting-science` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `mastergao-app-onboard` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `product-analysis` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `product-report-html` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `productpilot-sync` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `section-report` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `ui-ux-mastery` | 个人导入（`userImport`） | 拷贝本机目录；与 `oil-ui` 二选一 |
+| `web-app-branding` | 个人导入（`userImport`） | 拷贝本机目录；`app-dev-standards` 已内置 |
+| `workbuddy-to-windows-handover` | 个人导入（`userImport`） | 拷贝本机目录；先过 `app-dev-standards` 闸门 |
+
+> 跨机整包迁移（含上述非公开源）可直接 `rsync -a "$HOME/.workbuddy/skills/" <目标机>:~/.workbuddy/skills/`，再用第 5 节校验；公开源不要重复克隆。
+
+---
+
+### 3. 合集入口
 
 - 自媒体链来源映射：https://github.com/oil-oil/oil-media-skills （`sources.yaml`）
 - 研发链总仓库：https://github.com/oil-oil/oil-dev-skills
 - 全部 oil 仓库导航：https://github.com/oil-oil/oil-oil
 
-## 4. 最小安装提示词
+### 4. 最小安装提示词
 
 可直接发给另一个 Agent：
 
 ```text
 请安装这些 Skill（官方 skills CLI 不支持 WorkBuddy，请下载仓库 tarball 后按指定子目录装到 <SKILLS_ROOT>/<skill-name>/）：
-- <skill-name>: <仓库 URL> 的子路径 <path>
-（逐一列出上表条目；仓库根的写「仓库根」）
-先装 mastergao-skills-usage-guide（https://github.com/glax95/mastergao-skills-usage-guide 仓库根），
-装完运行它的 scripts/local_paths.py 检查 SKILL.md 的 name 字段与目录名一致、文件数与源一致。
+- 公开源：按 mastergao-skills-usage-guide 的 第 3 节「跨设备 / 新机器安装清单」 第 2 节逐条安装（仓库根写「仓库根」）。
+- 非公开源：按第 2.1 节从原机拷贝或在工作Buddy 市场按 skillId 重装，不要编造仓库地址。
+先按第 1 节 bootstrap 装好 mastergao-skills-usage-guide，
+装完运行它的 scripts/local_paths.py --root <SKILLS_ROOT> --json 检查 SKILL.md 的 name 字段与目录名一致、
+count 与预期一致（当前完整机为 73 个；以该 JSON 的 count 为唯一基准，不靠人工数文件）。
 ```
 
-## 5. 安装后校验
+### 5. 安装后校验
 
 ```bash
-python3 scripts/local_paths.py --root "$HOME/.workbuddy/skills"
+python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_paths.py" --root "$HOME/.workbuddy/skills" --json
 ```
 
-预期输出 `异常 0 个`。若有异常，先读对应 SKILL.md 排查，不要重新下载覆盖。
+预期输出 `issues` 为空数组、`count` 与预期一致（当前本机完整安装为 **73** 个）。若异常，先读对应 SKILL.md 排查，**不要重新下载覆盖**；根目录不存在时脚本返回退出码 2。
 
 ---
 
-## 3. 本机模式细则
+## 4. 本机模式细则
 
 > **本机已经装好全部 Skill，不要再下载、不要再 `npx skills add`、不要再克隆仓库、不要改全局配置。**
 > 路径全部在运行时由 `<HOME>/.workbuddy/skills` 解析，本文件不写死任何具体用户目录，换用户/换机同样适用。
 
 ---
 
-## 1. 最短加载指令
+### 1. 最短加载指令
 
 可直接复制给本机其他 Agent / harness：
 
@@ -469,7 +542,7 @@ python3 scripts/local_paths.py --root "$HOME/.workbuddy/skills"
 
 > 注意：实际生效目录是 `~/.workbuddy/skills`，不是部分官方文档里的 `.codebuddy/skills`；不要往后者写。
 
-### 三种宿主怎么接
+#### 三种宿主怎么接
 
 | 宿主类型 | 用法 |
 |---|---|
@@ -479,7 +552,7 @@ python3 scripts/local_paths.py --root "$HOME/.workbuddy/skills"
 
 ---
 
-## 2. 动态路径清单
+### 2. 动态路径清单
 
 本机路径**不再以静态表格写在文档里**（装新 Skill 就会过期），改为随时生成：
 
@@ -491,11 +564,11 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_path
 - `--json`：输出机器可读 JSON（含 `root`、`count`、`skills`、`issues`），供其他 harness 直接消费。
 - `--root <dir>`：扫描其他 Skill 根目录（用于自定义目录或跨机验证）。
 
-分组规则内嵌在脚本里，覆盖研发、UI、演示文档、视频自媒体、Skill 工程、产品交付六条链；未归类的 Skill 会落在「其他」组，不会遗漏。
+分组规则内嵌在脚本里，覆盖研发、UI、演示文档、视频自媒体、Skill 工程、产品交付、个人知识空间七条链；未归类的 Skill 会落在「其他」组，不会遗漏。输出的 `path` 全部为绝对路径；`--root` 不存在时返回退出码 2，不会静默报 0 个异常。
 
 ---
 
-## 3. 补装 14 个后的冲突与启用提醒
+### 3. 已知冲突与启用提醒
 
 这几个不是"装了就能无脑用"，启用前必须先处理：
 
@@ -508,10 +581,11 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_path
 | **`cloud-auth-sync` 与技术基线** | 它编排 WorkBuddy 云服务 SDK + Postgres + RLS | 长期记忆基线是 Next.js + Neon + Auth.js + Drizzle；加登录前先定哪套，不要混用 |
 | **`natural-tts` 需装依赖** | 依赖 `edge-tts>=7.0`（免费无 Key），验证命令 `scripts/tts_smoke.py --list-voices` | 首次使用前按 SKILL.md 装依赖 |
 | **`mastergao-iteration` 需令牌** | 需环境变量 `ORG_HANDOFF_TOKEN`（可写 `~/.workbuddy/org.env`） | 未配置令牌前不要触发；与 `mastergao-app-onboard`（新建接入）分工不同 |
+| **`moyu-agent` 自带独立更新** | 从 `notes-drive.mastergao.top/agent-import/skill.md` 检测并同步版本 v4.82.0 | 不参与本索引 Skill 的 `--check`/`update_skill.py` 更新链路；严格隔离 `aiLocked` 内容 |
 
 ---
 
-## 4. 本机校验
+### 4. 本机校验
 
 任何 harness 可跑下面命令自检——**只读，不改/装任何东西**：
 
@@ -520,3 +594,29 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_path
 ```
 
 检查 `issues` 为空数组即可。若异常，先读对应 SKILL.md 排查，**不要重新下载覆盖**。
+
+---
+
+## 5. 版本变更记录
+
+### 1.1.0 (2026-12-24)
+
+独立审查后全量整改，覆盖 17 类运行场景：
+
+- **自更新定位**：`--target` 默认按脚本自身位置推导，自定义 Skills 根目录不再写错位置；提供新机器自包含 bootstrap 命令。
+- **可靠性**：目录替换改为原子 `os.replace` + 失败自动恢复；隐藏备份保留最近 3 份并新增 `--rollback`；文件锁防止多 Agent 并发覆盖；语义化版本比较，默认拒绝降级（需 `--allow-downgrade`）。
+- **副作用收敛**：镜像不再静默覆盖当前工作目录同名文件，改为显式 `--mirror` / `--sync-mirror`；`--json` 对所有动作生效。
+- **安全加固**：拒绝 tarball 与本地源中的符号链接、强制 HTTPS 与 GitHub 主机白名单、单文件/总量/响应体/成员数上限；校验 `SKILL.md` 版本标记与 `VERSION` 一致。
+- **清单与镜像**：`local_paths.py` 输出强制绝对路径、错误根目录退出码 2；补齐 `moyu-agent` 等 29 个非公开源 Skill 的来源说明与索引；`build_mirror.py` 修复重复编号、拼入 changelog、清理失效裸引用。
+
+### 1.0.1 (2026-12-24)
+
+- 修复镜像拼装时各分节自带目录重复出现的问题，合并阅读版只保留顶部统一目录。
+
+### 1.0.0 (2026-12-24)
+
+- 将原 `oil-skills-usage-guide.md`（跨设备/来源版）与 `oil-skills-usage-guide-local.md`（本机路径版）合并为唯一权威指南，去掉 OIL 前缀，命名为 `mastergao-skills-usage-guide`。
+- 封装为可自更新 Skill：内置 `scripts/update_skill.py`（拉取权威源、校验、备份、覆盖、同步镜像）与 `scripts/local_paths.py`（运行时生成本机绝对路径清单）。
+- 本机路径改为运行时解析，不再在文档中硬编码个人目录，支持跨用户/跨机器复用。
+- 新增 `scripts/build_mirror.py`，将 Skill 与 references 自动拼成一份完整阅读版镜像。
+- 公开权威源：`https://github.com/glax95/mastergao-skills-usage-guide`，所有 Agent 一句话即可与最新版对齐。

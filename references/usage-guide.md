@@ -78,6 +78,7 @@
 | Skill | 什么时候加载 | 明确不用于 / 优先级 |
 |---|---|---|
 | `oil-ui` | UI/UX 设计判断、设计方向探索、按需三方向同屏对比、DESIGN.md 冲突排查、基于真实截图打磨视觉层级与轻量 UX 评审 | 静态排版；若将来装了 `oil-ui-pro` 则让它优先。任务由 `app-dev-standards` / `ai-product-architect` / `ai-textbook-to-course` 承接时，直接用它们内置版本，**不转交本 Skill** |
+| `impeccable-design-guide` | 已有前端界面的精细化审美调优（24 条 polish / audit / critique / bolder / quieter 指令），消除同质化 AI 设计痕迹 | 与 `oil-ui` 属同类竞争，二选一，不要同时加载；不负责出设计稿或像素还原（→ `draw-ui`） |
 | `oil-motion-effect` | 界面动效：按下与开关反馈、状态切换、弹层与页面转场、一镜到底、首屏出场、列表增删、数字变化、滚动与指针编排；先改廉价写法，再脚本体检+逐帧截图 | 静态排版（→ oil-ui）、需要 AI 生成视频的动画（→ hypit） |
 | `draw-ui` | 从零出 UI 设计稿（含完整官网落地页）、把截图/设计稿还原成 HTML/CSS、现有前端项目或微信小程序 | 插画/海报/故事板/纯图片编辑、无设计任务的业务代码。与 oil-ui 重叠时：**要设计判断与迭代打磨用 oil-ui，要出稿与像素级还原用 draw-ui**；draw-ui 交付时只推荐一次 oil-ui，不自动加载 |
 | `oil-visual` | 统一漫画墨线风格的解释图与透明插画：概念/机制/流程/对比的完整画面，或可复用排版素材 | 普通代码图表、照片处理、无关品牌视觉 |
@@ -139,6 +140,8 @@ video-publisher（多平台草稿，默认停在最终发布前）
 | `mastergao-skills-usage-guide` | 查询全量 Skill 路由、本机路径、安装来源、更新本索引 Skill | 不执行目标 Skill 的业务任务；新建/评审单个 Skill 归 `oil-skill-creator`；发现新 Skill 归 `find-skills` |
 
 评审模式只读不改；整改前备份；报告写在 Skill 目录外，避免评审历史进 Skill。
+
+本索引 Skill 的更新默认拒绝降级、原子替换并保留最近 3 份隐藏备份；回滚用 `update_skill.py --rollback`。新机器尚无脚本时按 `remote-mode.md` 第 1 节 bootstrap；非公开源清单见第 2.1 节。
 
 ---
 
@@ -221,6 +224,12 @@ video-publisher（多平台草稿，默认停在最终发布前）
 | `workbuddy-to-windows-handover` | 把项目跨机交接给 Windows 上的 Agent | 先过 `app-dev-standards` 闸门，否则不出包 |
 | `copywriting-science` | 写/审营销文案、广告、落地页、邮件、社媒、CTA | 英文为主、基于说服理论；与 `oil-tone`（封闭底稿润色）区分 |
 | `vibehub` | Vibe Coding 中用户用口语描述效果/交互/状态时，自然补充对应术语与解释 | 横跨所有编程任务的术语补全层，不是独立执行 Skill |
+
+### 9.1 个人知识空间（独立自更新）
+
+| Skill | 何时加载 | 关键边界 |
+|---|---|---|
+| `moyu-agent` | 接入「墨屿（notes-drive）」个人知识库：AI 整理（全库授权 + Git 快照）、AI 洞察与定时脉搏接管、AI 选题与表达、AI 资料库（EPUB/PDF/音视频/网页入库与混合检索） | 自带服务端版本检测与同步，**不参与本索引 Skill 的自更新链路**；严格隔离 `aiLocked` 隐私锁内容 |
 
 ---
 

@@ -4,33 +4,44 @@
 
 ## 目录
 
-- [1. 安装方式](#1-安装方式)
-- [2. 来源与子路径总表](#2-来源与子路径总表)
+- [1. 安装方式与 bootstrap](#1-安装方式与-bootstrap)
+- [2. 公开来源与子路径总表](#2-公开来源与子路径总表)
+- [2.1 非公开源 / 本机导入清单（29 个）](#21-非公开源--本机导入清单29-个)
 - [3. 合集入口](#3-合集入口)
 - [4. 最小安装提示词](#4-最小安装提示词)
 - [5. 安装后校验](#5-安装后校验)
 
 ---
 
-## 1. 安装方式
+## 1. 安装方式与 bootstrap
 
 多数 Skill 不在同名独立仓库里，而是随合集仓库分发。安装时按「仓库 + 子路径」取源码，把子路径下的内容作为 Skill 根目录。
 
 官方 `npx skills add <repo>` 不支持 WorkBuddy，需下载仓库 tarball 后把对应子目录装到 `<SKILLS_ROOT>/<skill-name>/`。其中 `<SKILLS_ROOT>` 默认为 `~/.workbuddy/skills`；其他 harness 可指定自己的 Skill 根目录。
 
-**先装本索引 Skill**（新机器只需一条命令，自动从权威源拉取最新版）：
+**新机器首次安装本索引 Skill**（此时尚无 `scripts/update_skill.py`，直接用这条自包含命令；走校验、备份、原子落盘）：
 
 ```bash
-python3 scripts/update_skill.py --target "$HOME/.workbuddy/skills"
+TMP=$(mktemp -d) && \
+curl -fsSL https://api.github.com/repos/glax95/mastergao-skills-usage-guide/tarball/main | tar -xz -C "$TMP" --strip-components=1 && \
+python3 "$TMP/scripts/update_skill.py" --source "$TMP" --target "$HOME/.workbuddy/skills"
 ```
+
+**之后日常更新**（脚本按自身位置推导目标根，自定义 Skills 根目录无需传 `--target`）：
+
+```bash
+python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"
+```
+
+离线或内网环境：先下载仓库 tarball/zip 并解压，再用 `--source <本地目录或.tar.gz>` 更新。
 
 ---
 
-## 2. 来源与子路径总表
+## 2. 公开来源与子路径总表
 
 | Skill | GitHub 仓库 | 子路径 | 备注 |
 |---|---|---|---|
-| oil-explore | https://github.com/oil-oil/oil-dev-skills | `skills/oil-explore` | 研发链 7 个同仓库 |
+| oil-explore | https://github.com/oil-oil/oil-dev-skills | `skills/oil-explore` | 研发链 8 个同仓库 |
 | oil-research | https://github.com/oil-oil/oil-dev-skills | `skills/oil-research` | |
 | oil-plan | https://github.com/oil-oil/oil-dev-skills | `skills/oil-plan` | |
 | oil-bug-fix | https://github.com/oil-oil/oil-dev-skills | `skills/oil-bug-fix` | |
@@ -64,12 +75,52 @@ python3 scripts/update_skill.py --target "$HOME/.workbuddy/skills"
 | codebase-to-course | https://github.com/oil-oil/codebase-to-course | 仓库根 | 代码库→交互式单页 HTML 课程 |
 | frontend-slides | https://github.com/zarazhangrui/frontend-slides | 仓库根 | 本机实装的是此版（非 oil-oil 同名仓库） |
 | html-doc | https://github.com/oil-oil/html-doc | 仓库根 | Markdown→可阅读 HTML 文档 |
-| ui-refit-workflow | 本机原创整合（非克隆） | — | 整合 better-design / ui-refit-skill / oil-ui 三方 MIT 方法，含 DESIGN.md 模板与两张清单，随权威源分发 |
+| vibehub | https://github.com/oil-oil/vibe-hub-skill | `skills/vibehub` | Vibe Coding 术语补全层；见 `vibehub.config.json` |
+| ui-refit-workflow | 本机原创整合（非克隆） | — | 整合 better-design / ui-refit-skill / oil-ui 三方 MIT 方法，含 DESIGN.md 模板与两张清单，**随权威源分发** |
 | mastergao-skills-usage-guide | https://github.com/glax95/mastergao-skills-usage-guide | 仓库根 | 本索引 Skill，唯一权威源 |
 | docx / pdf / pptx / xlsx | https://github.com/anthropics/skills | `skills/<name>` | Anthropic 官方文档四件套（Apache-2.0） |
 | ui-ux-pro-max | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | `.claude/skills/ui-ux-pro-max` | 设计决策数据库 |
 | ppt-master | https://github.com/hugohe3/ppt-master | `skills/ppt-master` | 原生 PPTX 生成（MIT） |
 | systematic-debugging / verification-before-completion | https://github.com/obra/superpowers | `skills/<name>` | Superpowers 单项，不整套加载 |
+
+### 2.1 非公开源 / 本机导入清单（29 个）
+
+以下 Skill **没有可公开下载的 GitHub 仓库**，不要凭印象编造地址。换机时从原机 `<HOME>/.workbuddy/skills/` 拷贝对应目录，或从 Skill 市场重新安装。
+
+| Skill | 真实来源 | 换机获取方式 / 备注 |
+|---|---|---|
+| `moyu-agent` | 自有服务 `https://notes-drive.mastergao.top/agent-import/skill.md` | 自带版本检测与自动同步；`source_url` 在其 frontmatter |
+| `impeccable-design-guide` | WorkBuddy 市场 `skill_2117440823379566592` | 上游概念 `pbakaus/impeccable`；仅市场包可完整安装 |
+| `humanizer` | WorkBuddy 市场 `skill_2053082097175687168` | 亦在个人归档 `skills.zip` 内 |
+| `market-researcher` | WorkBuddy 市场 `skill_2053082339107885056` | 亦在个人归档 `skills.zip` 内 |
+| `obsidian` | WorkBuddy 市场 `skill_2053082563940843521` | 亦在个人归档 `skills.zip` 内 |
+| `website-ui-designer` | WorkBuddy 市场 `skill_2109489374743261184` | 亦在个人归档 `skills.zip` 内 |
+| `agent-handoff` | 个人归档 `skills.zip`（58 个包内） | 拷贝本机目录；与 LEDGER 交接重叠 |
+| `agent-relay` | 个人归档 `skills.zip` | 拷贝本机目录；与 LEDGER 冲突，**默认不用** |
+| `book-to-checklists` | 个人归档 `skills.zip` | 拷贝本机目录 |
+| `cloud-auth-sync` | 个人归档 `skills.zip` | 拷贝本机目录；与 Neon 基线需先对齐 |
+| `life-tool-webapp` | 个人归档 `skills.zip` | 拷贝本机目录 |
+| `mastergao-iteration` | 个人归档 `skills.zip` | 拷贝本机目录；需 `ORG_HANDOFF_TOKEN` |
+| `natural-tts` | 个人归档 `skills.zip` | 拷贝本机目录；首次用前装 `edge-tts>=7.0` |
+| `obsidian-memory-sync` | 个人归档 `skills.zip` | ⚠️ 写死 `E:\知识库\知识库`，使用前须改路径 |
+| `ui-ux-retrofit` | 个人归档 `skills.zip` | 与 `ui-refit-workflow` 重叠，二选一默认后者 |
+| `ai-product-architect` | 个人导入（`_user_meta.json` = `userImport`） | 拷贝本机目录 |
+| `ai-textbook-to-course` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `app-dev-standards` | 个人导入（`userImport`） | 拷贝本机目录；Web 研发统一基线 |
+| `booklens-remote-split` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `copywriting-science` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `mastergao-app-onboard` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `product-analysis` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `product-report-html` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `productpilot-sync` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `section-report` | 个人导入（`userImport`） | 拷贝本机目录 |
+| `ui-ux-mastery` | 个人导入（`userImport`） | 拷贝本机目录；与 `oil-ui` 二选一 |
+| `web-app-branding` | 个人导入（`userImport`） | 拷贝本机目录；`app-dev-standards` 已内置 |
+| `workbuddy-to-windows-handover` | 个人导入（`userImport`） | 拷贝本机目录；先过 `app-dev-standards` 闸门 |
+
+> 跨机整包迁移（含上述非公开源）可直接 `rsync -a "$HOME/.workbuddy/skills/" <目标机>:~/.workbuddy/skills/`，再用第 5 节校验；公开源不要重复克隆。
+
+---
 
 ## 3. 合集入口
 
@@ -83,16 +134,17 @@ python3 scripts/update_skill.py --target "$HOME/.workbuddy/skills"
 
 ```text
 请安装这些 Skill（官方 skills CLI 不支持 WorkBuddy，请下载仓库 tarball 后按指定子目录装到 <SKILLS_ROOT>/<skill-name>/）：
-- <skill-name>: <仓库 URL> 的子路径 <path>
-（逐一列出上表条目；仓库根的写「仓库根」）
-先装 mastergao-skills-usage-guide（https://github.com/glax95/mastergao-skills-usage-guide 仓库根），
-装完运行它的 scripts/local_paths.py 检查 SKILL.md 的 name 字段与目录名一致、文件数与源一致。
+- 公开源：按 mastergao-skills-usage-guide 的 references/remote-mode.md 第 2 节逐条安装（仓库根写「仓库根」）。
+- 非公开源：按第 2.1 节从原机拷贝或在工作Buddy 市场按 skillId 重装，不要编造仓库地址。
+先按第 1 节 bootstrap 装好 mastergao-skills-usage-guide，
+装完运行它的 scripts/local_paths.py --root <SKILLS_ROOT> --json 检查 SKILL.md 的 name 字段与目录名一致、
+count 与预期一致（当前完整机为 73 个；以该 JSON 的 count 为唯一基准，不靠人工数文件）。
 ```
 
 ## 5. 安装后校验
 
 ```bash
-python3 scripts/local_paths.py --root "$HOME/.workbuddy/skills"
+python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_paths.py" --root "$HOME/.workbuddy/skills" --json
 ```
 
-预期输出 `异常 0 个`。若有异常，先读对应 SKILL.md 排查，不要重新下载覆盖。
+预期输出 `issues` 为空数组、`count` 与预期一致（当前本机完整安装为 **73** 个）。若异常，先读对应 SKILL.md 排查，**不要重新下载覆盖**；根目录不存在时脚本返回退出码 2。
