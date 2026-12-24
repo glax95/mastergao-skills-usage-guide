@@ -1,8 +1,8 @@
 # MasterGao Skill 使用规范（完整合并版）
 
 > 本文件由 `mastergao-skills-usage-guide` Skill 自动生成，合并了原「跨设备/来源版」与「本机路径版」。
-> **权威源**：https://github.com/glax95/mastergao-skills-usage-guide
-> 需要更新时，对任何 Agent 说「我要更新这个 skill」即可；请勿手工编辑本文件。
+> **分发服务器**：https://skills.mastergao.top ｜ **代码权威源**：https://github.com/glax95/mastergao-skills-usage-guide
+> 安装或更新：`curl -fsSL https://skills.mastergao.top/install.sh | bash`；也可对任何 Agent 说「我要更新这个 skill」。请勿手工编辑本文件。
 
 ## 目录
 
@@ -16,7 +16,7 @@
 
 ## 1. 总览与更新契约
 
-> 版本：**1.1.1** ｜ 权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
+> 版本：**1.2.0** ｜ 分发服务器：`https://skills.mastergao.top` ｜ 代码权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
 > 本 Skill 是「有哪些 Skill、怎么装、何时用哪个、如何保持全员同版」的**唯一权威入口**。
 > 合并了原 `oil-skills-usage-guide.md`（跨设备/来源版）与 `oil-skills-usage-guide-local.md`（本机路径版），两者不再单独维护。
 
@@ -28,15 +28,17 @@
 
 | 用户说 | 你执行 |
 |---|---|
-| 「更新这个 skill」「我要更新 mastergao-skills-usage-guide」「同步最新版 Skill 指南」 | `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"` |
+| 「安装这个 skill」「更新这个 skill」「同步最新版 Skill 指南」 | `curl -fsSL https://skills.mastergao.top/install.sh \| bash` |
 | 「检查是不是最新版」 | `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py" --check` |
 | 「回滚上一次更新」 | `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py" --rollback` |
 | 「本机装了哪些 skill」「给我本机路径」 | `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_paths.py" --json` |
-| 「给另一台机器装这套 skill」 | 按 第 3 节「跨设备 / 新机器安装清单」 第 1 节 bootstrap，再按来源表安装 |
+| 「给另一台机器装这套 skill」 | 先跑上面的一句安装命令，再按 第 3 节「跨设备 / 新机器安装清单」 第 2 节来源表安装其余 Skill |
 
-若本 Skill 装在自定义 Skills 根目录，把上面路径中的 `$HOME/.workbuddy/skills` 换成实际根；更新脚本默认按**脚本自身所在位置**推导目标根，无需传 `--target`。更新前后校验 `name`、`VERSION`、版本标记、符号链接与大小，先备份到同级隐藏目录（保留最近 3 份），再原子替换；默认拒绝降级，确认回退加 `--allow-downgrade`。**不会静默改写当前工作目录的镜像文件**，需同步时加 `--mirror <路径>` 或 `--sync-mirror`。
+**一句安装命令幂等**：未装则安装，已装则更新到最新版；会自动探测本机已装该 Skill 的根目录，也可用 `MG_SKILLS_ROOT=/path/to/skills` 指定其他 harness 的根目录。分发服务器 `https://skills.mastergao.top` 与代码权威源 GitHub 仓库 `main` 分支内容同步；日常也可直接跑 `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"`（默认从分发服务器拉取，可用 `--source` 指向 GitHub tarball 或本地包）。
 
-**唯一权威源**是上面的 GitHub 仓库 `main` 分支。任何 Agent 只要能访问该仓库，就能拿到与主目录完全一致的最新版 Skill——不需要用户手工转发文件，也不依赖某个会话的本地副本。
+更新前后校验 `name`、`VERSION`、版本标记、符号链接、大小与 tarball SHA256，先备份到同级隐藏目录（保留最近 3 份），再原子替换；默认拒绝降级，确认回退加 `--allow-downgrade`。**不会静默改写当前工作目录的镜像文件**，需同步时加 `--mirror <路径>` 或 `--sync-mirror`。
+
+任何 Agent 只要拿到上面这条命令，就能与主目录完全一致的最新版对齐——不需要用户手工转发文件，也不依赖某个会话的本地副本。
 
 ---
 
@@ -49,18 +51,16 @@
 - **加载方式**：按 `scripts/local_paths.py` 输出的绝对路径读取 `<name>/SKILL.md` 全文；宿主支持技能选择器时用名字触发，底层即该路径。
 - **约束**：一次只加载一个主 Skill；用户显式点名 `@skill:X` 或 `$X` 时直接用 X，不做路由判断。
 
-#### 2.2 跨设备 / 新机器模式（先 bootstrap，再按来源表安装）
+#### 2.2 跨设备 / 新机器模式（一句命令安装或更新）
 
-新机器尚无本脚本时，一条自包含命令完成首次安装（自动校验、备份、原子落盘）：
+新机器把下面这句发给任意 Agent 即可，首次安装与后续更新都走它（自动 SHA256 校验、备份、原子落盘）：
 
 ```bash
-TMP=$(mktemp -d) && \
-curl -fsSL https://api.github.com/repos/glax95/mastergao-skills-usage-guide/tarball/main | tar -xz -C "$TMP" --strip-components=1 && \
-python3 "$TMP/scripts/update_skill.py" --source "$TMP" --target "$HOME/.workbuddy/skills"
+curl -fsSL https://skills.mastergao.top/install.sh | bash
 ```
 
-之后日常更新只需 `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"`。
-官方 `skills add` 不支持 WorkBuddy；其余 Skill 按「仓库 + 子路径」下载 tarball 装到 `<目标Skills根目录>/<skill-name>/`，非公开源清单与校验见 第 3 节「跨设备 / 新机器安装清单」。
+装到其他 harness 的 Skills 根目录：`MG_SKILLS_ROOT=/path/to/skills curl -fsSL https://skills.mastergao.top/install.sh | bash`。
+装好后也可直接运行 `python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"` 更新。官方 `skills add` 不支持 WorkBuddy；其余 Skill 按「仓库 + 子路径」下载 tarball 装到 `<目标Skills根目录>/<skill-name>/`，非公开源清单与校验见 第 3 节「跨设备 / 新机器安装清单」。
 
 #### 2.3 宿主接法
 
@@ -76,15 +76,16 @@ python3 "$TMP/scripts/update_skill.py" --source "$TMP" --target "$HOME/.workbudd
 
 ### 三、脚本工具
 
-三个脚本均仅用 Python 标准库：
+三个 Python 脚本仅用标准库，另有服务器分发入口 `install.sh`：
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/update_skill.py` | 从权威源检查/拉取并原子更新本 Skill；支持 `--check`、`--target`、`--source`、`--mirror`、`--sync-mirror`、`--allow-downgrade`、`--rollback`、`--json`；首次安装同样适用 |
+| `install.sh` | 服务器一键安装/更新入口：`curl -fsSL https://skills.mastergao.top/install.sh \| bash`，下载包并校验 SHA256 后交给 `update_skill.py` |
+| `scripts/update_skill.py` | 从分发服务器（默认）或备用源检查/拉取并原子更新本 Skill；支持 `--check`、`--target`、`--source`、`--mirror`、`--sync-mirror`、`--allow-downgrade`、`--rollback`、`--json`；首次安装同样适用 |
 | `scripts/local_paths.py` | 扫描 Skill 根目录，输出绝对绝对路径、分组与 name 一致性校验；支持 `--json`、`--root`（根目录不存在返回退出码 2） |
 | `scripts/build_mirror.py` | 把本 Skill 与全部 references 拼成一份完整阅读版镜像，供人阅读或交接；`--output` 指定路径 |
 
-更新脚本仅写入目标 Skill 目录、同级隐藏备份与显式指定的镜像路径；带文件锁，拒绝符号链接，强制 HTTPS 与 GitHub 主机白名单，限制文件/总量/成员数。
+更新脚本仅写入目标 Skill 目录、同级隐藏备份与显式指定的镜像路径；带文件锁，拒绝符号链接，强制 HTTPS 与主机白名单（`skills.mastergao.top` + GitHub），限制文件/总量/成员数。
 
 ---
 
@@ -389,21 +390,22 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 官方 `npx skills add <repo>` 不支持 WorkBuddy，需下载仓库 tarball 后把对应子目录装到 `<SKILLS_ROOT>/<skill-name>/`。其中 `<SKILLS_ROOT>` 默认为 `~/.workbuddy/skills`；其他 harness 可指定自己的 Skill 根目录。
 
-**新机器首次安装本索引 Skill**（此时尚无 `scripts/update_skill.py`，直接用这条自包含命令；走校验、备份、原子落盘）：
+**安装或更新本索引 Skill（一句命令，幂等）**：把这句发给任何新 Agent，无需预装脚本、无需知道本机路径；自动校验 SHA256、备份、原子落盘，未装则安装、已装则更新：
 
 ```bash
-TMP=$(mktemp -d) && \
-curl -fsSL https://api.github.com/repos/glax95/mastergao-skills-usage-guide/tarball/main | tar -xz -C "$TMP" --strip-components=1 && \
-python3 "$TMP/scripts/update_skill.py" --source "$TMP" --target "$HOME/.workbuddy/skills"
+curl -fsSL https://skills.mastergao.top/install.sh | bash
 ```
 
-**之后日常更新**（脚本按自身位置推导目标根，自定义 Skills 根目录无需传 `--target`）：
+其他 harness 的自定义 Skills 根目录：`MG_SKILLS_ROOT=/path/to/skills curl -fsSL https://skills.mastergao.top/install.sh | bash`。
+透传更新脚本参数：`curl -fsSL https://skills.mastergao.top/install.sh | bash -s -- --json`（或 `--check` / `--rollback`）。
+
+**装好后日常更新**（脚本按自身位置推导目标根，默认从分发服务器拉取，自定义根目录无需传 `--target`）：
 
 ```bash
 python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"
 ```
 
-离线或内网环境：先下载仓库 tarball/zip 并解压，再用 `--source <本地目录或.tar.gz>` 更新。
+离线或内网环境：先下载 `https://skills.mastergao.top/mastergao-skills-usage-guide.tar.gz` 或 GitHub tarball，再用 `--source <本地目录或.tar.gz>` 更新。
 
 ---
 
@@ -447,7 +449,7 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_ski
 | html-doc | https://github.com/oil-oil/html-doc | 仓库根 | Markdown→可阅读 HTML 文档 |
 | vibehub | https://github.com/oil-oil/vibe-hub-skill | `skills/vibehub` | Vibe Coding 术语补全层；见 `vibehub.config.json` |
 | ui-refit-workflow | 本机原创整合（非克隆） | — | 整合 better-design / ui-refit-skill / oil-ui 三方 MIT 方法，含 DESIGN.md 模板与两张清单，**随权威源分发** |
-| mastergao-skills-usage-guide | https://github.com/glax95/mastergao-skills-usage-guide | 仓库根 | 本索引 Skill，唯一权威源 |
+| mastergao-skills-usage-guide | https://github.com/glax95/mastergao-skills-usage-guide | 仓库根 | 本索引 Skill，代码权威源；分发入口 `https://skills.mastergao.top/install.sh` |
 | docx / pdf / pptx / xlsx | https://github.com/anthropics/skills | `skills/<name>` | Anthropic 官方文档四件套（Apache-2.0） |
 | ui-ux-pro-max | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | `.claude/skills/ui-ux-pro-max` | 设计决策数据库 |
 | ppt-master | https://github.com/hugohe3/ppt-master | `skills/ppt-master` | 原生 PPTX 生成（MIT） |
@@ -504,9 +506,9 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_ski
 
 ```text
 请安装这些 Skill（官方 skills CLI 不支持 WorkBuddy，请下载仓库 tarball 后按指定子目录装到 <SKILLS_ROOT>/<skill-name>/）：
+- 先执行一句命令安装或更新索引 Skill：curl -fsSL https://skills.mastergao.top/install.sh | bash
 - 公开源：按 mastergao-skills-usage-guide 的 第 3 节「跨设备 / 新机器安装清单」 第 2 节逐条安装（仓库根写「仓库根」）。
 - 非公开源：按第 2.1 节从原机拷贝或在工作Buddy 市场按 skillId 重装，不要编造仓库地址。
-先按第 1 节 bootstrap 装好 mastergao-skills-usage-guide，
 装完运行它的 scripts/local_paths.py --root <SKILLS_ROOT> --json 检查 SKILL.md 的 name 字段与目录名一致、
 count 与预期一致（当前完整机为 73 个；以该 JSON 的 count 为唯一基准，不靠人工数文件）。
 ```
@@ -598,6 +600,12 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_path
 ---
 
 ## 5. 版本变更记录
+
+### 1.2.0 (2026-12-24)
+
+- 新增自有服务器分发入口 `https://skills.mastergao.top/install.sh` 与完整 Skill 包 `mastergao-skills-usage-guide.tar.gz`、`SHA256SUMS`；一句 `curl -fsSL https://skills.mastergao.top/install.sh | bash` 幂等完成首次安装或后续更新，支持 `MG_SKILLS_ROOT` 指定其他 harness 根目录。
+- `update_skill.py` 默认源改为自有分发服务器，GitHub 仓库保留为代码权威源与备用源；主机白名单同步扩展并新增 SHA256 传输校验。
+- 安装脚本自动探测本机已装该 Skill 的根目录，不会在自定义根目录旁重复另装一份。
 
 ### 1.1.1 (2026-12-24)
 

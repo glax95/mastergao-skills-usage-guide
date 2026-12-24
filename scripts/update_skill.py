@@ -29,10 +29,12 @@ import urllib.request
 from pathlib import Path
 
 SKILL_NAME = "mastergao-skills-usage-guide"
+SERVER_BASE = "https://skills.mastergao.top"
 DEFAULT_REPO = "glax95/mastergao-skills-usage-guide"
-TARBALL_URL = f"https://api.github.com/repos/{DEFAULT_REPO}/tarball/main"
-UA = "MasterGaoSkillsGuide-Updater/1.1"
-ALLOWED_HOSTS = {"api.github.com", "raw.githubusercontent.com", "github.com"}
+TARBALL_URL = f"{SERVER_BASE}/{SKILL_NAME}.tar.gz"
+FALLBACK_TARBALL_URL = f"https://api.github.com/repos/{DEFAULT_REPO}/tarball/main"
+UA = "MasterGaoSkillsGuide-Updater/1.2"
+ALLOWED_HOSTS = {"skills.mastergao.top", "api.github.com", "raw.githubusercontent.com", "github.com"}
 ALLOWED_TOP = {"SKILL.md", "README.md", "LICENSE", "VERSION", "CHANGELOG.md", "scripts", "references", "assets"}
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_TOTAL_BYTES = 30 * 1024 * 1024

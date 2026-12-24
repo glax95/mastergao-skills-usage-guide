@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.2.0 (2026-12-24)
+
+- 新增自有服务器分发入口 `https://skills.mastergao.top/install.sh` 与完整 Skill 包 `mastergao-skills-usage-guide.tar.gz`、`SHA256SUMS`；一句 `curl -fsSL https://skills.mastergao.top/install.sh | bash` 幂等完成首次安装或后续更新，支持 `MG_SKILLS_ROOT` 指定其他 harness 根目录。
+- `update_skill.py` 默认源改为自有分发服务器，GitHub 仓库保留为代码权威源与备用源；主机白名单同步扩展并新增 SHA256 传输校验。
+- 安装脚本自动探测本机已装该 Skill 的根目录，不会在自定义根目录旁重复另装一份。
+
 ## 1.1.1 (2026-12-24)
 
 - 修复真实 GitHub tarball 首层目录条目（`repo-sha/`）剥离后为空串被误判为路径穿越的问题；`--check` 与更新恢复正常。

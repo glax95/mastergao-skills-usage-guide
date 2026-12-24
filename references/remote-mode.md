@@ -19,21 +19,22 @@
 
 官方 `npx skills add <repo>` 不支持 WorkBuddy，需下载仓库 tarball 后把对应子目录装到 `<SKILLS_ROOT>/<skill-name>/`。其中 `<SKILLS_ROOT>` 默认为 `~/.workbuddy/skills`；其他 harness 可指定自己的 Skill 根目录。
 
-**新机器首次安装本索引 Skill**（此时尚无 `scripts/update_skill.py`，直接用这条自包含命令；走校验、备份、原子落盘）：
+**安装或更新本索引 Skill（一句命令，幂等）**：把这句发给任何新 Agent，无需预装脚本、无需知道本机路径；自动校验 SHA256、备份、原子落盘，未装则安装、已装则更新：
 
 ```bash
-TMP=$(mktemp -d) && \
-curl -fsSL https://api.github.com/repos/glax95/mastergao-skills-usage-guide/tarball/main | tar -xz -C "$TMP" --strip-components=1 && \
-python3 "$TMP/scripts/update_skill.py" --source "$TMP" --target "$HOME/.workbuddy/skills"
+curl -fsSL https://skills.mastergao.top/install.sh | bash
 ```
 
-**之后日常更新**（脚本按自身位置推导目标根，自定义 Skills 根目录无需传 `--target`）：
+其他 harness 的自定义 Skills 根目录：`MG_SKILLS_ROOT=/path/to/skills curl -fsSL https://skills.mastergao.top/install.sh | bash`。
+透传更新脚本参数：`curl -fsSL https://skills.mastergao.top/install.sh | bash -s -- --json`（或 `--check` / `--rollback`）。
+
+**装好后日常更新**（脚本按自身位置推导目标根，默认从分发服务器拉取，自定义根目录无需传 `--target`）：
 
 ```bash
 python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_skill.py"
 ```
 
-离线或内网环境：先下载仓库 tarball/zip 并解压，再用 `--source <本地目录或.tar.gz>` 更新。
+离线或内网环境：先下载 `https://skills.mastergao.top/mastergao-skills-usage-guide.tar.gz` 或 GitHub tarball，再用 `--source <本地目录或.tar.gz>` 更新。
 
 ---
 
@@ -77,7 +78,7 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_ski
 | html-doc | https://github.com/oil-oil/html-doc | 仓库根 | Markdown→可阅读 HTML 文档 |
 | vibehub | https://github.com/oil-oil/vibe-hub-skill | `skills/vibehub` | Vibe Coding 术语补全层；见 `vibehub.config.json` |
 | ui-refit-workflow | 本机原创整合（非克隆） | — | 整合 better-design / ui-refit-skill / oil-ui 三方 MIT 方法，含 DESIGN.md 模板与两张清单，**随权威源分发** |
-| mastergao-skills-usage-guide | https://github.com/glax95/mastergao-skills-usage-guide | 仓库根 | 本索引 Skill，唯一权威源 |
+| mastergao-skills-usage-guide | https://github.com/glax95/mastergao-skills-usage-guide | 仓库根 | 本索引 Skill，代码权威源；分发入口 `https://skills.mastergao.top/install.sh` |
 | docx / pdf / pptx / xlsx | https://github.com/anthropics/skills | `skills/<name>` | Anthropic 官方文档四件套（Apache-2.0） |
 | ui-ux-pro-max | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | `.claude/skills/ui-ux-pro-max` | 设计决策数据库 |
 | ppt-master | https://github.com/hugohe3/ppt-master | `skills/ppt-master` | 原生 PPTX 生成（MIT） |
@@ -134,9 +135,9 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/update_ski
 
 ```text
 请安装这些 Skill（官方 skills CLI 不支持 WorkBuddy，请下载仓库 tarball 后按指定子目录装到 <SKILLS_ROOT>/<skill-name>/）：
+- 先执行一句命令安装或更新索引 Skill：curl -fsSL https://skills.mastergao.top/install.sh | bash
 - 公开源：按 mastergao-skills-usage-guide 的 references/remote-mode.md 第 2 节逐条安装（仓库根写「仓库根」）。
 - 非公开源：按第 2.1 节从原机拷贝或在工作Buddy 市场按 skillId 重装，不要编造仓库地址。
-先按第 1 节 bootstrap 装好 mastergao-skills-usage-guide，
 装完运行它的 scripts/local_paths.py --root <SKILLS_ROOT> --json 检查 SKILL.md 的 name 字段与目录名一致、
 count 与预期一致（当前完整机为 73 个；以该 JSON 的 count 为唯一基准，不靠人工数文件）。
 ```
