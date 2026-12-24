@@ -159,7 +159,11 @@ def extract_tarball(data: bytes, dest: Path) -> Path:
                 rel = rel[len(first):].lstrip("/")
             norm = rel.replace("\\", "/")
             parts = Path(norm).parts
-            if not norm or ".." in parts or Path(norm).is_absolute() or norm.startswith("~"):
+            if not norm:
+                if m.isdir():
+                    continue
+                raise ValueError(f"非法根成员: {m.name}")
+            if ".." in parts or Path(norm).is_absolute() or norm.startswith("~"):
                 raise ValueError(f"路径穿越: {m.name}")
             if m.issym() or m.islnk():
                 raise ValueError(f"包含链接成员: {m.name}")

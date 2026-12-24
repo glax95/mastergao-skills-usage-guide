@@ -16,7 +16,7 @@
 
 ## 1. 总览与更新契约
 
-> 版本：**1.1.0** ｜ 权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
+> 版本：**1.1.1** ｜ 权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
 > 本 Skill 是「有哪些 Skill、怎么装、何时用哪个、如何保持全员同版」的**唯一权威入口**。
 > 合并了原 `oil-skills-usage-guide.md`（跨设备/来源版）与 `oil-skills-usage-guide-local.md`（本机路径版），两者不再单独维护。
 
@@ -598,6 +598,10 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_path
 ---
 
 ## 5. 版本变更记录
+
+### 1.1.1 (2026-12-24)
+
+- 修复真实 GitHub tarball 首层目录条目（`repo-sha/`）剥离后为空串被误判为路径穿越的问题；`--check` 与更新恢复正常。
 
 ### 1.1.0 (2026-12-24)
 

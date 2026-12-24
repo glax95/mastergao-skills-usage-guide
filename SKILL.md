@@ -5,7 +5,7 @@ description: "MasterGao 全量 Skill 索引与自更新协议。当用户问加�
 
 # MasterGao Skill 使用规范与自更新协议
 
-> 版本：**1.1.0** ｜ 权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
+> 版本：**1.1.1** ｜ 权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
 > 本 Skill 是「有哪些 Skill、怎么装、何时用哪个、如何保持全员同版」的**唯一权威入口**。
 > 合并了原 `oil-skills-usage-guide.md`（跨设备/来源版）与 `oil-skills-usage-guide-local.md`（本机路径版），两者不再单独维护。
 
