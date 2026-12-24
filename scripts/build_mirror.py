@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""把 Skill 的 SKILL.md 与三份 references 拼成一份完整阅读版镜像。
+
+用法:
+    python3 build_mirror.py --output <文件路径>
+    python3 build_mirror.py            # 默认输出到当前目录 mastergao-skills-usage-guide.md
+
+镜像由权威源自动生成，不要手工修改；更新 Skill 时会自动刷新。
+"""
+
+import argparse
+import re
+from pathlib import Path
+
+SKILL_DIR = Path(__file__).resolve().parent.parent
+PARTS = [
+    ("SKILL.md", "总览与更新契约"),
+    ("references/usage-guide.md", "完整路由与规则"),
+    ("references/remote-mode.md", "跨设备 / 新机器安装清单"),
+    ("references/local-mode.md", "本机模式细则"),
+]
+
+
+def clean(text: str, strip_frontmatter: bool = False) -> str:
+    if strip_frontmatter:
+        text = re.sub(r"^---\s*\n.*?\n---\s*\n", "", text, count=1, flags=re.S)
+    # 去掉指向 Skill 内部文件的相对链接，避免拼装后失效
+    text = re.sub(r"\[([^\]]+)\]\((?:references/)?(?:usage-guide|remote-mode|local-mode|changelog)\.md\)", r"\1", text)
+    text = re.sub(r"\[([^\]]+)\]\(README\.md\)", r"\1", text)
+    return text.strip()
+
+
+def main():
+    ap = argparse.ArgumentParser(description="生成完整阅读版镜像")
+    ap.add_argument("--output", default="mastergao-skills-usage-guide.md")
+    args = ap.parse_args()
+
+    chunks = [
+        "# MasterGao Skill 使用规范（完整合并版）",
+        "",
+        "> 本文件由 `mastergao-skills-usage-guide` Skill 自动生成，合并了原「跨设备/来源版」与「本机路径版」。",
+        "> **权威源**：https://github.com/glax95/mastergao-skills-usage-guide",
+        "> 需要更新时，对任何 Agent 说「我要更新这个 skill」即可；请勿手工编辑本文件。",
+        "",
+        "## 目录",
+        "",
+    ]
+    for i, (_, title) in enumerate(PARTS, 1):
+        chunks.append(f"{i}. {title}")
+    chunks.append("")
+
+    for i, (rel, title) in enumerate(PARTS):
+        p = SKILL_DIR / rel
+        if not p.is_file():
+            continue
+        body = clean(p.read_text(encoding="utf-8"), strip_frontmatter=(rel == "SKILL.md"))
+        # 去掉各部分的一级/二级标题，统一挂到目录
+        body = re.sub(r"^#\s+.*?\n+", "", body, count=1)
+        chunks.append(f"---\n\n## {i}. {title}\n")
+        chunks.append(body)
+        chunks.append("")
+
+    out = Path(args.output).expanduser()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(chunks), encoding="utf-8")
+    print(f"镜像已生成: {out} ({len(out.read_text(encoding='utf-8').splitlines())} 行)")
+
+
+if __name__ == "__main__":
+    main()
