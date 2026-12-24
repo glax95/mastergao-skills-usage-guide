@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.3.0 (2026-12-24)
+
+- 修复「装了但无路由规则」缺口：补齐 11 个已装 Skill 的路由判据（`agent-handoff`、`book-to-checklists`、`cloud-auth-sync`、`humanizer`、`life-tool-webapp`、`market-researcher`、`mastergao-iteration`、`natural-tts`、`obsidian`、`obsidian-memory-sync`、`website-ui-designer`），路由规则覆盖率从 62/73 提升到 73/73。
+- 新增「宿主自动路由纠偏」：针对 14 个 description 超过 400 字的上游 Skill，给出 UI 改造/设计、调试、演示文稿三族的唯一加载判据；明确不改上游本体，以索引纠偏层覆盖宽召回。
+- 标注 `obsidian-memory-sync` 默认写死 Windows 路径、`guizang-ppt-skill` 上游硬编码个人路径与 AGPL 风险；`ui-ux-retrofit` 默认不用、`systematic-debugging` 与 `oil-bug-fix` 默认取后者。
+
 ## 1.2.0 (2026-12-24)
 
 - 新增自有服务器分发入口 `https://skills.mastergao.top/install.sh` 与完整 Skill 包 `mastergao-skills-usage-guide.tar.gz`、`SHA256SUMS`；一句 `curl -fsSL https://skills.mastergao.top/install.sh | bash` 幂等完成首次安装或后续更新，支持 `MG_SKILLS_ROOT` 指定其他 harness 根目录。

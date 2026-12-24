@@ -5,7 +5,7 @@ description: "MasterGao 全量 Skill 索引与自更新协议。当用户问加�
 
 # MasterGao Skill 使用规范与自更新协议
 
-> 版本：**1.2.0** ｜ 分发服务器：`https://skills.mastergao.top` ｜ 代码权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
+> 版本：**1.3.0** ｜ 分发服务器：`https://skills.mastergao.top` ｜ 代码权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
 > 本 Skill 是「有哪些 Skill、怎么装、何时用哪个、如何保持全员同版」的**唯一权威入口**。
 > 合并了原 `oil-skills-usage-guide.md`（跨设备/来源版）与 `oil-skills-usage-guide-local.md`（本机路径版），两者不再单独维护。
 
@@ -115,13 +115,48 @@ UI 与交付：设计判断 `oil-ui`、一流改版 `ui-ux-mastery`（二选一�
 **显式点名才触发**：`oil-cover`、`oil-html`、`grok-designer`、`qwen-subtitle`。
 **同类竞争二选一**：`explore` vs `oil-explore`；`ui-ux-mastery` vs `oil-ui`；`impeccable-design-guide` vs `oil-ui`；`systematic-debugging` vs `oil-bug-fix`；`frontend-slides` vs `oil-slide` vs `guizang-ppt-skill`；`ui-ux-retrofit` vs `ui-refit-workflow`。
 
+### 4.1 宿主自动路由纠偏（description 宽召回清单）
+
+宿主按各 Skill 的 `description` 自动召回，而本索引只有在被加载后才生效。下列上游 Skill 的 description 范围明显宽于其真实分工，**自动召回与本表冲突时以本表为准**，且一次只加载一个主 Skill：
+
+| 冲突族 | 输入 / 意图 | 唯一加载 |
+|---|---|---|
+| UI 改造 / 设计 | 老项目受控改造（冻结业务/DB/API/路由） | `ui-refit-workflow`（不用 `ui-ux-retrofit`） |
+| | 已有页面设计判断、方向对比、截图打磨 | `oil-ui`（与 `ui-ux-mastery`、`impeccable-design-guide` 二选一） |
+| | 选风格 / 配色 / 字体 / 图表数据 | `ui-ux-pro-max`（**仅风格检索层**，不因宽 description 承担整站 UI 实现） |
+| | 从零出稿或截图还原成代码 | `draw-ui` |
+| | 端到端网站设计系统 / 线框 / 多方向对比 | `website-ui-designer`（明确要整套或显式点名时） |
+| | 界面微交互动效 | `oil-motion-effect` |
+| 调试 | 原因不明的报错 / 崩溃 / 结果不对 | `oil-bug-fix`（先复现找根因；`systematic-debugging` 重叠，默认不用） |
+| | 交付 / PR / 合并前审改动 | `oil-code-review` |
+| 演示文稿 | 原生可编辑 `.pptx` 且需 PowerPoint 编辑 | `ppt-master`（或 `pptx` 做读取/抽取/基础编辑） |
+| | HTML 动效演示 / PPTX 转网页 | `frontend-slides` |
+| | 设计感演示 / 图文卡片、先出视觉稿 | `oil-slide` |
+| | 杂志风 / 瑞士风网页 PPT | `guizang-ppt-skill`（⚠️ 上游硬编码个人路径，本机不可用） |
+
+> `ui-ux-pro-max`、`website-ui-designer`、`pptx`、`docx`、`xlsx`、`pdf` 等上游 Skill 的 description 为宽召回写法，且不由本仓库维护；**不要直接改上游本体**，靠本表纠偏。
+
+### 4.2 已装 Skill 路由补全（无路由规则会漏触发）
+
+| 需求 | 加载 |
+|---|---|
+| 跨 Agent 移交开发权 / 分发约束契约 / 写交接提示词 | `agent-handoff`（日常请求汇报走 `LEDGER.md` 第 5 章；跨机 Windows 打包走 `workbuddy-to-windows-handoff`；`agent-relay` 默认不用） |
+| 网站/H5/小程序加登录 + 按账号隔离云端数据同步 | `cloud-auth-sync`（一般 Web 应用基线仍走 `app-dev-standards`） |
+| 网页接入真人朗读 / TTS / 逐句跟读 | `natural-tts`（免费无 Key） |
+| 数据驱动的纯前端生活工具端到端（菜谱/书单/打卡等点选汇总） | `life-tool-webapp` |
+| 市场调研 TAM/SAM/SOM、消费者洞察、定位 | `market-researcher`（技术选型/竞品一手查证落盘长报告 → `oil-research`） |
+| 去除英文 AI 写作痕迹 | `humanizer`（中文口播/文章底稿润色 → `oil-tone`） |
+| 拆书 PDF/EPUB → 书析 BOOKLENS 八份清单并上线 | `book-to-checklists`（另一会话拆书 → `booklens-remote-split`） |
+| mastergao.top 站点迭代开工/收工、台账与 org 工单 | `mastergao-iteration`；新应用接入流水线与 SSO → `mastergao-app-onboard` |
+| Obsidian vault 操作 | `obsidian`；`obsidian-memory-sync` 默认写死 Windows 路径，**仅显式点名且路径已适配时用**（跨项目记忆以 Personal Harness 与全局 MEMORY 为准） |
+
 ---
 
 ## 五、详细参考
 
 按读取时机组织，用到哪块读哪块：
 
-- [references/usage-guide.md](references/usage-guide.md)：**合并后的完整指南**——各链完整路由、默认行为、第二批新增 14 个、优质替代 8 个、UI 改造 Skill 族边界、老项目保护原则。需要精确判断时读它。
+- [references/usage-guide.md](references/usage-guide.md)：**合并后的完整指南**——各链完整路由、默认行为、第二批新增 14 个、优质替代 8 个、UI 改造 Skill 族边界、老项目保护原则、宿主自动路由纠偏与漏网 Skill 补全（第 12 节）。需要精确判断时读它。
 - [references/remote-mode.md](references/remote-mode.md)：**跨设备安装清单**——全部公开仓库地址与子路径、非公开源清单、bootstrap、合集入口、安装后校验。换机器或补装时读它。
 - [references/local-mode.md](references/local-mode.md)：**本机模式细则**——动态路径清单、三种宿主接法、冲突与启用提醒。给本机其他 harness 交接时读它。
 - [references/changelog.md](references/changelog.md)：版本变更记录，核对更新内容时读它。

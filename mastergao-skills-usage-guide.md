@@ -16,7 +16,7 @@
 
 ## 1. 总览与更新契约
 
-> 版本：**1.2.0** ｜ 分发服务器：`https://skills.mastergao.top` ｜ 代码权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
+> 版本：**1.3.0** ｜ 分发服务器：`https://skills.mastergao.top` ｜ 代码权威源：`https://github.com/glax95/mastergao-skills-usage-guide`
 > 本 Skill 是「有哪些 Skill、怎么装、何时用哪个、如何保持全员同版」的**唯一权威入口**。
 > 合并了原 `oil-skills-usage-guide.md`（跨设备/来源版）与 `oil-skills-usage-guide-local.md`（本机路径版），两者不再单独维护。
 
@@ -118,13 +118,48 @@ UI 与交付：设计判断 `oil-ui`、一流改版 `ui-ux-mastery`（二选一�
 **显式点名才触发**：`oil-cover`、`oil-html`、`grok-designer`、`qwen-subtitle`。
 **同类竞争二选一**：`explore` vs `oil-explore`；`ui-ux-mastery` vs `oil-ui`；`impeccable-design-guide` vs `oil-ui`；`systematic-debugging` vs `oil-bug-fix`；`frontend-slides` vs `oil-slide` vs `guizang-ppt-skill`；`ui-ux-retrofit` vs `ui-refit-workflow`。
 
+#### 4.1 宿主自动路由纠偏（description 宽召回清单）
+
+宿主按各 Skill 的 `description` 自动召回，而本索引只有在被加载后才生效。下列上游 Skill 的 description 范围明显宽于其真实分工，**自动召回与本表冲突时以本表为准**，且一次只加载一个主 Skill：
+
+| 冲突族 | 输入 / 意图 | 唯一加载 |
+|---|---|---|
+| UI 改造 / 设计 | 老项目受控改造（冻结业务/DB/API/路由） | `ui-refit-workflow`（不用 `ui-ux-retrofit`） |
+| | 已有页面设计判断、方向对比、截图打磨 | `oil-ui`（与 `ui-ux-mastery`、`impeccable-design-guide` 二选一） |
+| | 选风格 / 配色 / 字体 / 图表数据 | `ui-ux-pro-max`（**仅风格检索层**，不因宽 description 承担整站 UI 实现） |
+| | 从零出稿或截图还原成代码 | `draw-ui` |
+| | 端到端网站设计系统 / 线框 / 多方向对比 | `website-ui-designer`（明确要整套或显式点名时） |
+| | 界面微交互动效 | `oil-motion-effect` |
+| 调试 | 原因不明的报错 / 崩溃 / 结果不对 | `oil-bug-fix`（先复现找根因；`systematic-debugging` 重叠，默认不用） |
+| | 交付 / PR / 合并前审改动 | `oil-code-review` |
+| 演示文稿 | 原生可编辑 `.pptx` 且需 PowerPoint 编辑 | `ppt-master`（或 `pptx` 做读取/抽取/基础编辑） |
+| | HTML 动效演示 / PPTX 转网页 | `frontend-slides` |
+| | 设计感演示 / 图文卡片、先出视觉稿 | `oil-slide` |
+| | 杂志风 / 瑞士风网页 PPT | `guizang-ppt-skill`（⚠️ 上游硬编码个人路径，本机不可用） |
+
+> `ui-ux-pro-max`、`website-ui-designer`、`pptx`、`docx`、`xlsx`、`pdf` 等上游 Skill 的 description 为宽召回写法，且不由本仓库维护；**不要直接改上游本体**，靠本表纠偏。
+
+#### 4.2 已装 Skill 路由补全（无路由规则会漏触发）
+
+| 需求 | 加载 |
+|---|---|
+| 跨 Agent 移交开发权 / 分发约束契约 / 写交接提示词 | `agent-handoff`（日常请求汇报走 `LEDGER.md` 第 5 章；跨机 Windows 打包走 `workbuddy-to-windows-handoff`；`agent-relay` 默认不用） |
+| 网站/H5/小程序加登录 + 按账号隔离云端数据同步 | `cloud-auth-sync`（一般 Web 应用基线仍走 `app-dev-standards`） |
+| 网页接入真人朗读 / TTS / 逐句跟读 | `natural-tts`（免费无 Key） |
+| 数据驱动的纯前端生活工具端到端（菜谱/书单/打卡等点选汇总） | `life-tool-webapp` |
+| 市场调研 TAM/SAM/SOM、消费者洞察、定位 | `market-researcher`（技术选型/竞品一手查证落盘长报告 → `oil-research`） |
+| 去除英文 AI 写作痕迹 | `humanizer`（中文口播/文章底稿润色 → `oil-tone`） |
+| 拆书 PDF/EPUB → 书析 BOOKLENS 八份清单并上线 | `book-to-checklists`（另一会话拆书 → `booklens-remote-split`） |
+| mastergao.top 站点迭代开工/收工、台账与 org 工单 | `mastergao-iteration`；新应用接入流水线与 SSO → `mastergao-app-onboard` |
+| Obsidian vault 操作 | `obsidian`；`obsidian-memory-sync` 默认写死 Windows 路径，**仅显式点名且路径已适配时用**（跨项目记忆以 Personal Harness 与全局 MEMORY 为准） |
+
 ---
 
 ### 五、详细参考
 
 按读取时机组织，用到哪块读哪块：
 
-- 第 2 节「完整路由与规则」：**合并后的完整指南**——各链完整路由、默认行为、第二批新增 14 个、优质替代 8 个、UI 改造 Skill 族边界、老项目保护原则。需要精确判断时读它。
+- 第 2 节「完整路由与规则」：**合并后的完整指南**——各链完整路由、默认行为、第二批新增 14 个、优质替代 8 个、UI 改造 Skill 族边界、老项目保护原则、宿主自动路由纠偏与漏网 Skill 补全（第 12 节）。需要精确判断时读它。
 - 第 3 节「跨设备 / 新机器安装清单」：**跨设备安装清单**——全部公开仓库地址与子路径、非公开源清单、bootstrap、合集入口、安装后校验。换机器或补装时读它。
 - 第 4 节「本机模式细则」：**本机模式细则**——动态路径清单、三种宿主接法、冲突与启用提醒。给本机其他 harness 交接时读它。
 - 第 5 节「版本变更记录」：版本变更记录，核对更新内容时读它。
@@ -378,6 +413,54 @@ video-publisher（多平台草稿，默认停在最终发布前）
 
 ---
 
+### 12. 宿主自动路由纠偏与漏网 Skill 补全（1.3.0）
+
+#### 12.1 根因与边界
+
+宿主按各 Skill 的 frontmatter `description` 自动召回，本索引只有在被加载后才参与路由。体检发现两类问题：
+
+1. **宽召回**：14 个 Skill 的 description 超过 400 字，其中 `ui-ux-pro-max`（"designing, building, reviewing, or fixing interfaces"）、`website-ui-designer`、`pptx`（"any time a .pptx or .potx file is involved in any way"）等写法远宽于真实分工，会与索引里的唯一加载判据打架。
+2. **漏路由**：11 个已装 Skill 此前只出现在安装清单与 `local_paths.py` 分组中，在 `SKILL.md` 与本文档里没有任何路由规则，属于「装了但容易漏触发」。
+
+这些上游 Skill 不属于本仓库维护，**不改其本体**（避免上游更新覆盖），以本表作为宿主自动召回的纠偏层。
+
+#### 12.2 高频冲突族唯一加载判据
+
+| 冲突族 | 判据（按输入物与意图） | 唯一加载 | 排除 |
+|---|---|---|---|
+| UI 改造 / 设计 | 已有老项目，冻结业务/DB/API/路由下的受控改造 | `ui-refit-workflow` | `ui-ux-retrofit` 几乎完全重叠，默认不用 |
+| | 已有页面/设计稿的设计判断、方向对比、真实截图打磨 | `oil-ui` | `ui-ux-mastery`、`impeccable-design-guide` 二选一，不同时加载 |
+| | 风格/配色/字体/图表样式检索 | `ui-ux-pro-max` | 仅风格检索层，不单独承担整站 UI 实现或像素还原 |
+| | 从零出设计稿或截图还原成 HTML/CSS/小程序 | `draw-ui` | 不做设计判断与验收 |
+| | 端到端网站设计系统、线框、多方向风格对比 | `website-ui-designer` | 明确要整套或显式点名时；与 `draw-ui`/`oil-ui` 按输入物区分 |
+| | 界面微交互动效手感 | `oil-motion-effect` | 静态排版、视频生成动画不归它 |
+| | Web 应用研发基线（含内置 UI/动效/品牌） | `app-dev-standards` | 加载它时不另起 UI/动效/品牌 Skill |
+| 调试 | 原因不明的报错/崩溃/结果不对/偶发失败 | `oil-bug-fix` | `systematic-debugging` 重叠，二选一默认前者；先复现找根因 |
+| | 功能实现/重构/修复后，交付/提交/PR/合并前 | `oil-code-review` | 只读；审方案归 `oil-plan` |
+| | 声称完成/修好/通过前的证据验证 | `verification-before-completion` | 通用门禁，可与实现 Skill 配合 |
+| 演示文稿 | 原生可编辑 `.pptx` 且需 PowerPoint 编辑 | `ppt-master`（`pptx` 做读取/抽取/基础编辑） | `guizang-ppt-skill` PPTX 路线已被替代 |
+| | HTML 动效演示 / PPTX 转网页 | `frontend-slides` | 与 `oil-slide`、`guizang-ppt-skill` 三选一 |
+| | 设计感演示/图文卡片，先视觉稿再核验 | `oil-slide` | 官网、普通文档不归它 |
+| | 杂志风/瑞士风网页 PPT | `guizang-ppt-skill` | ⚠️ AGPL-3.0 + 硬编码个人路径，本机不可用 |
+
+#### 12.3 11 个漏网 Skill 的完整路由
+
+| Skill | 何时加载 | 关键边界 / 衔接 |
+|---|---|---|
+| `agent-handoff` | 把模块/应用开发权移交给另一个 Agent、向多个开发 Agent 分发同一批约束、答复规范核对请求 | 产出事实包+契约包+执行包；与 `LEDGER.md` 第 5 章是两套机制，日常请求汇报走台账；跨机 Windows 打包走 `workbuddy-to-windows-handoff`；`agent-relay` 默认不用 |
+| `book-to-checklists` | 提供书的 PDF/EPUB 并要求拆清单/拆书/生成读书清单 | 自动提取、按八类清单分析、生成书析 BOOKLENS 书页并注册上线；另一会话拆书走 `booklens-remote-split` |
+| `cloud-auth-sync` | 给网站/H5/小程序加注册登录、账号体系、云端保存、多设备同步、按账号数据隔离 | 编排 WorkBuddy 云服务（SDK + Postgres + RLS）流水线；一般 Web 应用基线仍走 `app-dev-standards` |
+| `humanizer` | 去除英文文本中的 AI 写作痕迹、让表达更自然 | 英文为主，与 `copywriting-science`（说服文案生成）不同；中文口播/文章底稿润色走 `oil-tone` |
+| `life-tool-webapp` | 构建数据驱动的纯前端生活工具（菜谱/书单/旅行/健身/打卡等点选汇总） | 端到端流水线含登录/云端同步/收藏/品牌；一般 Web 应用走 `app-dev-standards` |
+| `market-researcher` | 市场调研：TAM/SAM/SOM 测算、消费者行为洞察、市场机会与定位 | 与 `oil-research` 分工：前者市场与消费者，后者技术选型/竞品一手资料/落盘长报告 |
+| `mastergao-iteration` | mastergao.top 多应用站点的迭代开工/收工、台账对齐、org 工单认领、发布与回写 | 新应用接入流水线与 SSO 走 `mastergao-app-onboard` |
+| `natural-tts` | 网页/应用接入真人朗读、发音、TTS、逐句跟读与变速播放 | 基于 edge-tts，免费无 Key；区别浏览器 Web Speech API 兜底 |
+| `obsidian` | 操作 Obsidian vault（纯 Markdown 笔记）与 obsidian-cli 自动化 | 仅 vault 文件操作 |
+| `obsidian-memory-sync` | 把 Obsidian 库当跨项目永久记忆并每日增量同步/每周复盘 | ⚠️ 上游默认写死 Windows 路径，**仅显式点名且路径已适配时用**；跨项目记忆以 Personal Harness 与全局 MEMORY 为准 |
+| `website-ui-designer` | 端到端网站 UI 设计：可运行 HTML/CSS、设计系统、线框、多方向风格对比 | 与 `draw-ui`（出稿/截图还原）、`oil-ui`（设计判断/验收）、`ui-ux-mastery`（世界一流改版）按输入物区分；见 12.2 |
+
+---
+
 ## 3. 跨设备 / 新机器安装清单
 
 > 用于换机器、给其他 Agent 交接、或补装缺失 Skill。本机已装齐时**不要重复下载**，看 第 4 节「本机模式细则」。
@@ -600,6 +683,12 @@ python3 "$HOME/.workbuddy/skills/mastergao-skills-usage-guide/scripts/local_path
 ---
 
 ## 5. 版本变更记录
+
+### 1.3.0 (2026-12-24)
+
+- 修复「装了但无路由规则」缺口：补齐 11 个已装 Skill 的路由判据（`agent-handoff`、`book-to-checklists`、`cloud-auth-sync`、`humanizer`、`life-tool-webapp`、`market-researcher`、`mastergao-iteration`、`natural-tts`、`obsidian`、`obsidian-memory-sync`、`website-ui-designer`），路由规则覆盖率从 62/73 提升到 73/73。
+- 新增「宿主自动路由纠偏」：针对 14 个 description 超过 400 字的上游 Skill，给出 UI 改造/设计、调试、演示文稿三族的唯一加载判据；明确不改上游本体，以索引纠偏层覆盖宽召回。
+- 标注 `obsidian-memory-sync` 默认写死 Windows 路径、`guizang-ppt-skill` 上游硬编码个人路径与 AGPL 风险；`ui-ux-retrofit` 默认不用、`systematic-debugging` 与 `oil-bug-fix` 默认取后者。
 
 ### 1.2.0 (2026-12-24)
 
