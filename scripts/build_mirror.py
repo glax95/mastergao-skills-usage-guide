@@ -21,9 +21,26 @@ PARTS = [
 ]
 
 
+def strip_inner_toc(text: str) -> str:
+    """移除各分节自带的「## 目录」小节，只保留镜像顶部的统一目录。"""
+    out, skipping = [], False
+    for ln in text.splitlines():
+        if re.match(r"^##\s+目录\s*$", ln.strip()):
+            skipping = True
+            continue
+        if skipping:
+            if re.match(r"^#{1,3}\s+", ln) or ln.strip() == "---":
+                skipping = False
+            else:
+                continue
+        out.append(ln)
+    return "\n".join(out)
+
+
 def clean(text: str, strip_frontmatter: bool = False) -> str:
     if strip_frontmatter:
         text = re.sub(r"^---\s*\n.*?\n---\s*\n", "", text, count=1, flags=re.S)
+    text = strip_inner_toc(text)
     # 去掉指向 Skill 内部文件的相对链接，避免拼装后失效
     text = re.sub(r"\[([^\]]+)\]\((?:references/)?(?:usage-guide|remote-mode|local-mode|changelog)\.md\)", r"\1", text)
     text = re.sub(r"\[([^\]]+)\]\(README\.md\)", r"\1", text)
